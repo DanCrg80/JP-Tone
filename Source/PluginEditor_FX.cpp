@@ -3,10 +3,43 @@
 
 #include <array>
 #include <cmath>
-#include <utility>
 
 namespace
 {
+    void configureKnobValueLabel (juce::Label& valueLabel, juce::Slider& slider)
+    {
+        valueLabel.setComponentID ("value");
+        valueLabel.setJustificationType (juce::Justification::centred);
+        valueLabel.setFont (pluginStyle::LookAndFeel::valueFont());
+        valueLabel.setColour (juce::Label::textColourId, pluginStyle::kText);
+        valueLabel.setColour (juce::Label::backgroundColourId, juce::Colours::transparentBlack);
+        valueLabel.setColour (juce::Label::outlineColourId, juce::Colours::transparentBlack);
+        valueLabel.setColour (juce::Label::textWhenEditingColourId, pluginStyle::kText);
+        valueLabel.setColour (juce::Label::backgroundWhenEditingColourId, pluginStyle::kPlot);
+        valueLabel.setColour (juce::Label::outlineWhenEditingColourId, pluginStyle::kAccent);
+        valueLabel.setColour (juce::TextEditor::textColourId, pluginStyle::kText);
+        valueLabel.setColour (juce::TextEditor::backgroundColourId, pluginStyle::kPlot);
+        valueLabel.setColour (juce::TextEditor::outlineColourId, pluginStyle::kAccent);
+        valueLabel.setColour (juce::TextEditor::focusedOutlineColourId, pluginStyle::kAccent);
+        valueLabel.setColour (juce::TextEditor::highlightColourId, pluginStyle::kAccent.withAlpha (0.45f));
+        valueLabel.setEditable (true, false);
+        valueLabel.setText (slider.getTextFromValue (slider.getValue()), juce::dontSendNotification);
+        valueLabel.onEditorShow = [&valueLabel]
+        {
+            if (auto* editor = valueLabel.getCurrentTextEditor())
+                editor->selectAll();
+        };
+        slider.onValueChange = [&slider, &valueLabel]
+        {
+            valueLabel.setText (slider.getTextFromValue (slider.getValue()), juce::dontSendNotification);
+        };
+        valueLabel.onTextChange = [&slider, &valueLabel]
+        {
+            slider.setValue (slider.getValueFromText (valueLabel.getText()), juce::sendNotificationSync);
+            valueLabel.setText (slider.getTextFromValue (slider.getValue()), juce::dontSendNotification);
+        };
+    }
+
     void drawEqResponse (juce::Graphics& g, juce::Rectangle<int> scopeArea,
                          float trebleMidi, float bassMidi, double sampleRate)
     {
@@ -118,12 +151,25 @@ PluginEditorFX::PluginEditorFX (PluginProcessor& p) : processor (p)
     {
         slider->setRange (0.0, 127.0, 1.0);
         slider->setDoubleClickReturnValue (true, 64.0);
-        slider->setTextBoxStyle (juce::Slider::TextBoxRight, false, 48, 20);
+        slider->setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
         addAndMakeVisible (*slider);
     }
 
     trebleAttachment = std::make_unique<SA> (p.apvts, "treble", trebleSlider);
     bassAttachment = std::make_unique<SA> (p.apvts, "bass", bassSlider);
+
+    configureKnobValueLabel (bassValue, bassSlider);
+    configureKnobValueLabel (trebleValue, trebleSlider);
+    for (auto* label : { &bassLabel, &trebleLabel })
+    {
+        label->setJustificationType (juce::Justification::centred);
+        label->setFont (juce::Font (juce::FontOptions (12.0f)));
+        label->setColour (juce::Label::textColourId, pluginStyle::kDim);
+    }
+
+    for (auto* label : { &bassValue, &trebleValue, &bassLabel, &trebleLabel })
+        addAndMakeVisible (*label);
+
     startTimerHz (30);
 }
 
@@ -133,14 +179,16 @@ void PluginEditorFX::paint (juce::Graphics& g)
     constexpr int gap = 8;
     const int rowHeight = (area.getHeight() - 2 * gap) / 3;
 
-    pluginStyle::card (g, area.removeFromTop (rowHeight), "TREBLE");
+    const auto toneArea = area.removeFromTop (rowHeight);
+    pluginStyle::card (g, toneArea, "TONE");
+
     area.removeFromTop (gap);
     const auto scopeArea = area.removeFromTop (rowHeight);
-    pluginStyle::card (g, scopeArea, "SCOPE");
+    pluginStyle::card (g, scopeArea, "GRAPH");
     drawEqResponse (g, scopeArea, (float) trebleSlider.getValue() - 64.0f,
                     (float) bassSlider.getValue() - 64.0f, processor.getSampleRate());
     area.removeFromTop (gap);
-    pluginStyle::card (g, area, "BASS");
+    pluginStyle::card (g, area, "AUTO GAIN");
 }
 
 void PluginEditorFX::resized()
@@ -149,11 +197,18 @@ void PluginEditorFX::resized()
     constexpr int gap = 8;
     const int rowHeight = (area.getHeight() - 2 * gap) / 3;
     const auto trebleArea = area.removeFromTop (rowHeight);
-    area.removeFromTop (gap + rowHeight + gap);
-    const auto bassArea = area;
+    constexpr int knobWidth = 140;
+    constexpr int knobHeight = 80;
+    const auto knobY = trebleArea.getY() + 30;
+    const auto bassBounds = juce::Rectangle<int> (
+        trebleArea.getX() + trebleArea.getWidth() / 4 - knobWidth / 2, knobY, knobWidth, knobHeight);
+    const auto trebleBounds = juce::Rectangle<int> (
+        trebleArea.getX() + 3 * trebleArea.getWidth() / 4 - knobWidth / 2, knobY, knobWidth, knobHeight);
 
-    trebleSlider.setBounds (trebleArea.getX() + 16, trebleArea.getY() + 44,
-                            trebleArea.getWidth() - 32, 32);
-    bassSlider.setBounds (bassArea.getX() + 16, bassArea.getY() + 44,
-                          bassArea.getWidth() - 32, 32);
+    bassSlider.setBounds (bassBounds.withTrimmedBottom (18));
+    bassValue.setBounds (bassBounds.getX(), bassBounds.getBottom() - 18, bassBounds.getWidth(), 18);
+    bassLabel.setBounds (bassBounds.getX() - 10, bassBounds.getBottom(), bassBounds.getWidth() + 20, 16);
+    trebleSlider.setBounds (trebleBounds.withTrimmedBottom (18));
+    trebleValue.setBounds (trebleBounds.getX(), trebleBounds.getBottom() - 18, trebleBounds.getWidth(), 18);
+    trebleLabel.setBounds (trebleBounds.getX() - 10, trebleBounds.getBottom(), trebleBounds.getWidth() + 20, 16);
 }

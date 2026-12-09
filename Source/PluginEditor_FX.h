@@ -18,7 +18,9 @@ private:
     void timerCallback() override { repaint(); }
 
     PluginProcessor& processor;
-    juce::Slider trebleSlider { juce::Slider::LinearHorizontal, juce::Slider::TextBoxRight };
-    juce::Slider bassSlider { juce::Slider::LinearHorizontal, juce::Slider::TextBoxRight };
+    juce::Slider trebleSlider { juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox };
+    juce::Slider bassSlider { juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox };
+    juce::Label bassValue, trebleValue;
+    juce::Label bassLabel { {}, "BASS" }, trebleLabel { {}, "TREBLE" };
     std::unique_ptr<SA> trebleAttachment, bassAttachment;
 };
