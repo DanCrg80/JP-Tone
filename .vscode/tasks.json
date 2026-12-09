@@ -1,0 +1,15 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build & Run JUCE Standalone",
+            "type": "shell",
+            "command": "cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release -j8 && APP_PATH=$(find build -path '*/Standalone/*.app' -exec stat -f '%m|%N' {} \\; | sort -t'|' -rn | head -n 1 | cut -d'|' -f2-) && test -n \"$APP_PATH\" && open \"$APP_PATH\"",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": "$gcc"
+        }
+    ]
+}
