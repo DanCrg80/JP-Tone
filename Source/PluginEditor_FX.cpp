@@ -173,14 +173,14 @@ void PluginEditorFX::paint (juce::Graphics& g)
     auto area = getLocalBounds();
     constexpr int gap = 8;
     const int toneHeight = (area.getHeight() - 2 * gap) / 3;
+    const int graphHeight = area.getHeight() - toneHeight - gap;
 
-    const auto toneArea = area.removeFromTop (toneHeight);
-    pluginStyle::card (g, toneArea, "TONE");
-
-    area.removeFromTop (gap);
-    pluginStyle::card (g, area, "GRAPH");
-    drawEqResponse (g, area, (float) trebleSlider.getValue() - 64.0f,
+    const auto graphArea = area.removeFromTop (graphHeight);
+    pluginStyle::card (g, graphArea, "GRAPH");
+    drawEqResponse (g, graphArea, (float) trebleSlider.getValue() - 64.0f,
                     (float) bassSlider.getValue() - 64.0f, processor.getSampleRate());
+    area.removeFromTop (gap);
+    pluginStyle::card (g, area, "TONE");
 }
 
 void PluginEditorFX::resized()
@@ -188,14 +188,20 @@ void PluginEditorFX::resized()
     auto area = getLocalBounds();
     constexpr int gap = 8;
     const int toneHeight = (area.getHeight() - 2 * gap) / 3;
-    const auto trebleArea = area.removeFromTop (toneHeight);
-    constexpr int knobWidth = 140;
-    constexpr int knobHeight = 80;
-    const auto knobY = trebleArea.getY() + 30;
+    const int graphHeight = area.getHeight() - toneHeight - gap;
+    area.removeFromTop (graphHeight + gap);
+    const auto toneArea = area;
+    constexpr int knobWidth = 72;
+    constexpr int knobHeight = 74;
+    constexpr float outerControlCenterOffset = 52.0f;
+    const auto knobY = toneArea.getBottom() - knobHeight - 18;
+    const auto centerSpacing = (toneArea.getWidth() + 2.0f * outerControlCenterOffset) / 3.0f;
+    const auto bassX = juce::roundToInt (-outerControlCenterOffset + centerSpacing - knobWidth * 0.5f);
+    const auto trebleX = juce::roundToInt (-outerControlCenterOffset + 2.0f * centerSpacing - knobWidth * 0.5f);
     const auto bassBounds = juce::Rectangle<int> (
-        trebleArea.getX() + trebleArea.getWidth() / 4 - knobWidth / 2, knobY, knobWidth, knobHeight);
+        toneArea.getX() + bassX, knobY, knobWidth, knobHeight);
     const auto trebleBounds = juce::Rectangle<int> (
-        trebleArea.getX() + 3 * trebleArea.getWidth() / 4 - knobWidth / 2, knobY, knobWidth, knobHeight);
+        toneArea.getX() + trebleX, knobY, knobWidth, knobHeight);
 
     bassSlider.setBounds (bassBounds.withTrimmedBottom (18));
     bassValue.setBounds (bassBounds.getX(), bassBounds.getBottom() - 18, bassBounds.getWidth(), 18);

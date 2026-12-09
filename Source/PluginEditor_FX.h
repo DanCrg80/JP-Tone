@@ -21,6 +21,6 @@ private:
     juce::Slider trebleSlider { juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox };
     juce::Slider bassSlider { juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox };
     juce::Label bassValue, trebleValue;
-    juce::Label bassLabel { {}, "BASS" }, trebleLabel { {}, "TREBLE" };
+    juce::Label bassLabel { {}, "Bass" }, trebleLabel { {}, "Treble" };
     std::unique_ptr<SA> trebleAttachment, bassAttachment;
 };
