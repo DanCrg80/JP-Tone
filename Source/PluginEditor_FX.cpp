@@ -47,13 +47,14 @@ namespace
         constexpr float minFrequency = 20.0f;
         constexpr float maxFrequency = 20000.0f;
         constexpr float dbFloor = -96.0f;
+        constexpr float minDb = -35.0f;
+        constexpr float maxDb = 35.0f;
+        constexpr float tickStep = 10.0f;
 
         sampleRate = sampleRate > 0.0 ? sampleRate : 44100.0;
         const auto coefficients = ToneProcessor::getResponseCoefficients (trebleMidi, bassMidi, sampleRate);
 
         std::array<float, numPoints> responseDb {};
-        auto minDb = 0.0f;
-        auto maxDb = 0.0f;
 
         for (int i = 0; i < numPoints; ++i)
         {
@@ -62,13 +63,7 @@ namespace
             const auto magnitude = coefficients.treble->getMagnitudeForFrequency (frequency, sampleRate)
                                  * coefficients.bass->getMagnitudeForFrequency (frequency, sampleRate);
             responseDb[(size_t) i] = juce::Decibels::gainToDecibels ((float) magnitude, dbFloor);
-            minDb = juce::jmin (minDb, responseDb[(size_t) i]);
-            maxDb = juce::jmax (maxDb, responseDb[(size_t) i]);
         }
-
-        minDb = juce::jmin (-12.0f, std::floor (minDb / 6.0f) * 6.0f);
-        maxDb = juce::jmax (12.0f, std::ceil (maxDb / 6.0f) * 6.0f);
-        const auto tickStep = maxDb - minDb > 48.0f ? 12.0f : 6.0f;
 
         auto chartArea = scopeArea.toFloat().withTrimmedTop (30.0f).reduced (12.0f, 4.0f);
         const auto frequencyLabels = chartArea.removeFromBottom (12.0f);
@@ -85,7 +80,7 @@ namespace
         };
 
         g.setFont (juce::Font (juce::FontOptions (8.5f)));
-        for (auto db = minDb; db <= maxDb; db += tickStep)
+        for (auto db = -30.0f; db <= 30.0f; db += tickStep)
         {
             const auto y = dbToY (db);
             g.setColour (std::abs (db) < 0.01f ? pluginStyle::kDim : pluginStyle::kLine);
@@ -177,26 +172,23 @@ void PluginEditorFX::paint (juce::Graphics& g)
 {
     auto area = getLocalBounds();
     constexpr int gap = 8;
-    const int rowHeight = (area.getHeight() - 2 * gap) / 3;
+    const int toneHeight = (area.getHeight() - 2 * gap) / 3;
 
-    const auto toneArea = area.removeFromTop (rowHeight);
+    const auto toneArea = area.removeFromTop (toneHeight);
     pluginStyle::card (g, toneArea, "TONE");
 
     area.removeFromTop (gap);
-    const auto scopeArea = area.removeFromTop (rowHeight);
-    pluginStyle::card (g, scopeArea, "GRAPH");
-    drawEqResponse (g, scopeArea, (float) trebleSlider.getValue() - 64.0f,
+    pluginStyle::card (g, area, "GRAPH");
+    drawEqResponse (g, area, (float) trebleSlider.getValue() - 64.0f,
                     (float) bassSlider.getValue() - 64.0f, processor.getSampleRate());
-    area.removeFromTop (gap);
-    pluginStyle::card (g, area, "AUTO GAIN");
 }
 
 void PluginEditorFX::resized()
 {
     auto area = getLocalBounds();
     constexpr int gap = 8;
-    const int rowHeight = (area.getHeight() - 2 * gap) / 3;
-    const auto trebleArea = area.removeFromTop (rowHeight);
+    const int toneHeight = (area.getHeight() - 2 * gap) / 3;
+    const auto trebleArea = area.removeFromTop (toneHeight);
     constexpr int knobWidth = 140;
     constexpr int knobHeight = 80;
     const auto knobY = trebleArea.getY() + 30;
