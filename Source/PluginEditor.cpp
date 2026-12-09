@@ -67,7 +67,7 @@ juce::Slider* PluginContent::addKnob (const char* id, const char* label, juce::R
     return s;
 }
 
-PluginContent::PluginContent (PluginProcessor& p) : proc (p), fxContent (p.apvts)
+PluginContent::PluginContent (PluginProcessor& p) : proc (p), fxContent (p)
 {
     setLookAndFeel (&lnf);
     setSize (700, 484);

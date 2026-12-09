@@ -1,3 +1,42 @@
-void PluginProcessor::prepareFx (double sampleRate, int samplesPerBlock);
-void PluginProcessor::resetFx();
-void PluginProcessor::processFx (juce::AudioBuffer<float>& buf);
+#pragma once
+
+#include <juce_dsp/juce_dsp.h>
+#include <limits>
+
+class ToneProcessor
+{
+public:
+    struct ResponseCoefficients
+    {
+        juce::dsp::IIR::Coefficients<float>::Ptr treble;
+        juce::dsp::IIR::Coefficients<float>::Ptr bass;
+    };
+
+    void prepare (const juce::dsp::ProcessSpec& spec, float trebleMidi, float bassMidi);
+    void process (juce::AudioBuffer<float>& buffer, float trebleMidi, float bassMidi);
+    void reset();
+    static ResponseCoefficients getResponseCoefficients (float trebleMidi, float bassMidi,
+                                                          double sampleRate);
+
+private:
+    struct Settings
+    {
+        float gainDb;
+        float frequency;
+        float q;
+    };
+
+    static Settings getTrebleSettings (float midi);
+    static Settings getBassSettings (float midi);
+
+    void updateTreble (float midi);
+    void updateBass (float midi);
+    void updateTrebleCoefficients (const Settings&);
+    void updateBassCoefficients (const Settings&);
+
+    double sampleRate = 0.0;
+    float currentTrebleMidi = std::numeric_limits<float>::quiet_NaN();
+    float currentBassMidi = std::numeric_limits<float>::quiet_NaN();
+
+    juce::dsp::IIR::Filter<float> trebleLeft, trebleRight, bassLeft, bassRight;
+};

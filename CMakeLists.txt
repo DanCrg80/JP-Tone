@@ -42,8 +42,6 @@ target_sources(MyEffect
         Source/PresetBar.cpp
         Source/PresetBar.h
         Source/Style.h
-        Source/ToneControl.cpp
-        Source/ToneControl.h
 )
 
 target_compile_definitions(MyEffect
