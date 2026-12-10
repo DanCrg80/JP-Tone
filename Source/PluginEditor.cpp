@@ -61,7 +61,7 @@ juce::Slider* PluginContent::addKnob (const char* id, const char* label, juce::R
     // 3. PARAMETER TITLE LABEL (Centred 16 px strip below the value readout)
     auto* l = labels.add (new juce::Label ({}, label));
     l->setJustificationType (juce::Justification::centred);
-    l->setBounds (b.getX() - 10, b.getY() - 16, b.getWidth() + 20, 16);
+    l->setBounds (b.getX() - 10, b.getY() - 20, b.getWidth() + 20, 16);
     addAndMakeVisible (l);
 
     return s;
@@ -73,8 +73,8 @@ PluginContent::PluginContent (PluginProcessor& p) : proc (p), fxContent (p)
     setSize (700, 484);
 
     // 1. UNIVERSAL INPUT & OUTPUT GAIN KNOBS
-    addKnob ("inGain",  "Input Gain",  { 22,  384, 72, 74 });
-    addKnob ("outGain", "Output Gain", { 606, 384, 72, 74 });
+    addKnob ("inGain",  "Gain",  { 22,  384, 72, 74 });
+    addKnob ("outGain", "Gain", { 606, 384, 72, 74 });
 
     fxContent.setBounds (110, 64, 480, 396);
     addAndMakeVisible (fxContent);

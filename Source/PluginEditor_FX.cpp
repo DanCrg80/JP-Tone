@@ -44,12 +44,28 @@ namespace
                          float trebleMidi, float bassMidi, double sampleRate)
     {
         constexpr int numPoints = 128;
-        constexpr float minFrequency = 20.0f;
-        constexpr float maxFrequency = 20000.0f;
         constexpr float dbFloor = -96.0f;
         constexpr float minDb = -24.0f;
         constexpr float maxDb = 24.0f;
         constexpr float tickStep = 6.0f;
+
+        struct FrequencyTick { float frequency; const char* label; };
+        constexpr FrequencyTick frequencyTicks[] {
+            { 20.0f, "20" }, { 50.0f, "50" }, { 100.0f, "100" }, { 200.0f, "200" },
+            { 500.0f, "500" }, { 1000.0f, "1K" }, { 2000.0f, "2K" }, { 5000.0f, "5K" },
+            { 10000.0f, "10K" }, { 20000.0f, "20K" }
+        };
+        constexpr int numTicks = (int) std::size (frequencyTicks);
+
+        // Ticks are evenly spaced; frequencies are interpolated logarithmically between neighbours
+        const auto proportionToFrequency = [&] (float proportion)
+        {
+            const auto position = juce::jlimit (0.0f, 1.0f, proportion) * (float) (numTicks - 1);
+            const auto index = juce::jmin ((int) position, numTicks - 2);
+            const auto lower = frequencyTicks[index].frequency;
+            const auto upper = frequencyTicks[index + 1].frequency;
+            return lower * std::pow (upper / lower, position - (float) index);
+        };
 
         sampleRate = sampleRate > 0.0 ? sampleRate : 44100.0;
         const auto coefficients = ToneProcessor::getResponseCoefficients (trebleMidi, bassMidi, sampleRate);
@@ -59,7 +75,7 @@ namespace
         for (int i = 0; i < numPoints; ++i)
         {
             const auto proportion = (float) i / (float) (numPoints - 1);
-            const auto frequency = minFrequency * std::pow (maxFrequency / minFrequency, proportion);
+            const auto frequency = proportionToFrequency (proportion);
             const auto magnitude = coefficients.treble->getMagnitudeForFrequency (frequency, sampleRate)
                                  * coefficients.bass->getMagnitudeForFrequency (frequency, sampleRate);
             responseDb[(size_t) i] = juce::Decibels::gainToDecibels ((float) magnitude, dbFloor);
@@ -91,22 +107,15 @@ namespace
                         juce::Justification::centredRight, false);
         }
 
-        struct FrequencyTick { float frequency; const char* label; };
-        constexpr FrequencyTick frequencyTicks[] {
-            { 20.0f, "20" }, { 50.0f, "50" }, { 100.0f, "100" },
-            { 500.0f, "500" }, { 1000.0f, "1k" }, { 5000.0f, "5k" }, { 20000.0f, "20k" }
-        };
-        const auto logRange = std::log (maxFrequency / minFrequency);
-        for (const auto& tick : frequencyTicks)
+        for (int i = 0; i < numTicks; ++i)
         {
-            const auto proportion = std::log (tick.frequency / minFrequency) / logRange;
-            const auto x = plot.getX() + proportion * plot.getWidth();
+            const auto x = plot.getX() + (float) i / (float) (numTicks - 1) * plot.getWidth();
             g.setColour (pluginStyle::kLine);
             g.drawLine (x, plot.getY(), x, plot.getBottom(), 0.7f);
             g.setColour (pluginStyle::kDim);
             const auto labelX = juce::jlimit (frequencyLabels.getX(),
                                               frequencyLabels.getRight() - 34.0f, x - 17.0f);
-            g.drawText (tick.label, (int) labelX, (int) frequencyLabels.getY(), 34, 12,
+            g.drawText (frequencyTicks[i].label, (int) labelX, (int) frequencyLabels.getY(), 34, 12,
                         juce::Justification::centred, false);
         }
 
@@ -135,7 +144,7 @@ namespace
         g.setColour (pluginStyle::kAccent.withAlpha (0.10f));
         g.fillPath (responseFill);
         g.setColour (pluginStyle::kAccent);
-        g.strokePath (responsePath, juce::PathStrokeType (2.0f, juce::PathStrokeType::curved,
+        g.strokePath (responsePath, juce::PathStrokeType (1.2f, juce::PathStrokeType::curved,
                                                           juce::PathStrokeType::rounded));
     }
 }
@@ -222,7 +231,7 @@ void PluginEditorFX::resized()
     const auto toneArea = area;
     constexpr int knobWidth = 72;
     constexpr int knobHeight = 74;
-    constexpr float outerControlCenterOffset = 52.0f;
+    constexpr float outerControlCenterOffset = 150.0f;
     const auto knobY = toneArea.getBottom() - knobHeight - 2;
     const auto centerSpacing = (toneArea.getWidth() + 2.0f * outerControlCenterOffset) / 3.0f;
     const auto bassX = juce::roundToInt (-outerControlCenterOffset + centerSpacing - knobWidth * 0.5f);
@@ -238,8 +247,8 @@ void PluginEditorFX::resized()
 
     bassSlider.setBounds (bassBounds.withTrimmedBottom (18));
     bassValue.setBounds (bassBounds.getX(), bassBounds.getBottom() - 18, bassBounds.getWidth(), 18);
-    bassLabel.setBounds (bassBounds.getX() - 10, bassBounds.getY() - 16, bassBounds.getWidth() + 20, 16);
+    bassLabel.setBounds (bassBounds.getX() - 10, bassBounds.getY() - 20, bassBounds.getWidth() + 20, 16);
     trebleSlider.setBounds (trebleBounds.withTrimmedBottom (18));
     trebleValue.setBounds (trebleBounds.getX(), trebleBounds.getBottom() - 18, trebleBounds.getWidth(), 18);
-    trebleLabel.setBounds (trebleBounds.getX() - 10, trebleBounds.getY() - 16, trebleBounds.getWidth() + 20, 16);
+    trebleLabel.setBounds (trebleBounds.getX() - 10, trebleBounds.getY() - 20, trebleBounds.getWidth() + 20, 16);
 }
