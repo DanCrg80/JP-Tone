@@ -41,6 +41,8 @@ private:
     float currentBassMidi = std::numeric_limits<float>::quiet_NaN();
 
     size_t maxBlockSize = 0;
+
+    // 2x Oversampling (half-band polyphase IIR up/down, filters run at 2x rate)
     juce::dsp::Oversampling<float> oversampling {
         2, 1, juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true, true
     };
