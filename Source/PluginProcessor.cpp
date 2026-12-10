@@ -72,8 +72,9 @@ PluginProcessor::PluginProcessor()
 void PluginProcessor::prepareToPlay (double rate, int samplesPerBlock)
 {
     sr = rate > 0.0 ? rate : 44100.0;
-    setLatencySamples (0);
 
+    // Latency is reported by prepareFx; resetting it to 0 here would make hosts
+    // like Cubase see a latency change on every prepare and restart in a loop
     prepareFx (sr, samplesPerBlock);
 }
 

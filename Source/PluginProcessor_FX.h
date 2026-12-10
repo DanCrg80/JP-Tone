@@ -15,6 +15,8 @@ public:
     void prepare (const juce::dsp::ProcessSpec& spec, float trebleMidi, float bassMidi);
     void process (juce::AudioBuffer<float>& buffer, float trebleMidi, float bassMidi);
     void reset();
+    int getLatencySamples() const;
+    static constexpr int oversamplingFactor = 2;
     static ResponseCoefficients getResponseCoefficients (float trebleMidi, float bassMidi,
                                                           double sampleRate);
 
@@ -37,6 +39,11 @@ private:
     double sampleRate = 0.0;
     float currentTrebleMidi = std::numeric_limits<float>::quiet_NaN();
     float currentBassMidi = std::numeric_limits<float>::quiet_NaN();
+
+    size_t maxBlockSize = 0;
+    juce::dsp::Oversampling<float> oversampling {
+        2, 1, juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR, true, true
+    };
 
     juce::dsp::IIR::Filter<float> trebleLeft, trebleRight, bassLeft, bassRight;
 };

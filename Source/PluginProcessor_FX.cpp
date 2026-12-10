@@ -41,12 +41,19 @@ namespace
 
 void ToneProcessor::prepare (const juce::dsp::ProcessSpec& spec, float trebleMidi, float bassMidi)
 {
-    sampleRate = spec.sampleRate;
+    sampleRate = spec.sampleRate * oversamplingFactor;
 
-    trebleLeft.prepare (spec);
-    trebleRight.prepare (spec);
-    bassLeft.prepare (spec);
-    bassRight.prepare (spec);
+    auto oversampledSpec = spec;
+    oversampledSpec.sampleRate = sampleRate;
+    oversampledSpec.maximumBlockSize = spec.maximumBlockSize * (juce::uint32) oversamplingFactor;
+
+    maxBlockSize = juce::jmax ((size_t) 1, (size_t) spec.maximumBlockSize);
+    oversampling.initProcessing (maxBlockSize);
+    reset();
+    trebleLeft.prepare (oversampledSpec);
+    trebleRight.prepare (oversampledSpec);
+    bassLeft.prepare (oversampledSpec);
+    bassRight.prepare (oversampledSpec);
 
     currentTrebleMidi = std::numeric_limits<float>::quiet_NaN();
     currentBassMidi = std::numeric_limits<float>::quiet_NaN();
@@ -56,35 +63,53 @@ void ToneProcessor::prepare (const juce::dsp::ProcessSpec& spec, float trebleMid
 
 void ToneProcessor::process (juce::AudioBuffer<float>& buffer, float trebleMidi, float bassMidi)
 {
-    if (sampleRate <= 0.0 || buffer.getNumSamples() <= 0)
+    const auto numSamples = buffer.getNumSamples();
+    const auto numChannels = juce::jmin (2, buffer.getNumChannels());
+
+    if (sampleRate <= 0.0 || numSamples <= 0 || numChannels <= 0)
         return;
 
     updateTreble (trebleMidi);
     updateBass (bassMidi);
 
-    juce::dsp::AudioBlock<float> block (buffer);
-    const auto numChannels = juce::jmin (2, buffer.getNumChannels());
+    juce::dsp::AudioBlock<float> fullBlock (buffer.getArrayOfWritePointers(),
+                                            (size_t) numChannels, (size_t) numSamples);
 
-    for (int channel = 0; channel < numChannels; ++channel)
+    // Oversampler buffers are sized for maxBlockSize, so never exceed it
+    for (size_t start = 0; start < (size_t) numSamples; start += maxBlockSize)
     {
-        auto channelBlock = block.getSingleChannelBlock ((size_t) channel);
-        juce::dsp::ProcessContextReplacing<float> context (channelBlock);
+        auto block = fullBlock.getSubBlock (start, juce::jmin (maxBlockSize, (size_t) numSamples - start));
+        auto oversampledBlock = oversampling.processSamplesUp (juce::dsp::AudioBlock<const float> (block));
 
-        if (channel == 0)
+        for (int channel = 0; channel < numChannels; ++channel)
         {
-            trebleLeft.process (context);
-            bassLeft.process (context);
+            auto channelBlock = oversampledBlock.getSingleChannelBlock ((size_t) channel);
+            juce::dsp::ProcessContextReplacing<float> context (channelBlock);
+
+            if (channel == 0)
+            {
+                trebleLeft.process (context);
+                bassLeft.process (context);
+            }
+            else
+            {
+                trebleRight.process (context);
+                bassRight.process (context);
+            }
         }
-        else
-        {
-            trebleRight.process (context);
-            bassRight.process (context);
-        }
+
+        oversampling.processSamplesDown (block);
     }
+}
+
+int ToneProcessor::getLatencySamples() const
+{
+    return juce::roundToInt (oversampling.getLatencyInSamples());
 }
 
 void ToneProcessor::reset()
 {
+    oversampling.reset();
     trebleLeft.reset();
     trebleRight.reset();
     bassLeft.reset();
@@ -149,6 +174,7 @@ ToneProcessor::ResponseCoefficients ToneProcessor::getResponseCoefficients (floa
 {
     const auto treble = getTrebleSettings (trebleMidi);
     const auto bass = getBassSettings (bassMidi);
+    sampleRate *= oversamplingFactor;
 
     return {
         makeShelfCoefficients (sampleRate, treble.frequency, treble.q, treble.gainDb, true),
@@ -218,6 +244,7 @@ void PluginProcessor::prepareFx (double sampleRate, int samplesPerBlock)
 {
     const juce::dsp::ProcessSpec spec { sampleRate, (juce::uint32) samplesPerBlock, 2 };
     toneProcessor.prepare (spec, pTreble->load() - 64.0f, pBass->load() - 64.0f);
+    setLatencySamples (toneProcessor.getLatencySamples());
 }
 
 void PluginProcessor::resetFx()
