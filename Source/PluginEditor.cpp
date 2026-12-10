@@ -149,15 +149,6 @@ static void meter (juce::Graphics& g, juce::Rectangle<int> r, const float* lin, 
             g.fillRoundedRectangle (s.getX(), s.getBottom() - h, s.getWidth(), h, 2.f);
         }
     }
-
-    // 3. DECIBEL SCALE LABELS (Positioned to the right of the meter stripes)
-    g.setColour (pluginStyle::kDim);
-    g.setFont (juce::Font (juce::FontOptions (9.f)));
-    for (int db : { 6, 0, -6, -12, -18, -24, -30, -36, -42, -48 })
-    {
-        const float y = f.getY() + f.getHeight() * (1.f - ((float) db + 60.f) / 66.f);
-        g.drawText (juce::String (db), (int) f.getRight() + 5, (int) (y - 6.f), 30, 12, juce::Justification::centredLeft);
-    }
 }
 
 void PluginContent::paint (juce::Graphics& g)
