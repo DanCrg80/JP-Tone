@@ -47,9 +47,9 @@ namespace
         constexpr float minFrequency = 20.0f;
         constexpr float maxFrequency = 20000.0f;
         constexpr float dbFloor = -96.0f;
-        constexpr float minDb = -35.0f;
-        constexpr float maxDb = 35.0f;
-        constexpr float tickStep = 10.0f;
+        constexpr float minDb = -24.0f;
+        constexpr float maxDb = 24.0f;
+        constexpr float tickStep = 6.0f;
 
         sampleRate = sampleRate > 0.0 ? sampleRate : 44100.0;
         const auto coefficients = ToneProcessor::getResponseCoefficients (trebleMidi, bassMidi, sampleRate);
@@ -80,7 +80,7 @@ namespace
         };
 
         g.setFont (juce::Font (juce::FontOptions (8.5f)));
-        for (auto db = -30.0f; db <= 30.0f; db += tickStep)
+        for (auto db = minDb; db <= maxDb; db += tickStep)
         {
             const auto y = dbToY (db);
             g.setColour (std::abs (db) < 0.01f ? pluginStyle::kDim : pluginStyle::kLine);
@@ -116,7 +116,7 @@ namespace
         for (int i = 0; i < numPoints; ++i)
         {
             const auto x = plot.getX() + (float) i / (float) (numPoints - 1) * plot.getWidth();
-            const auto y = dbToY (responseDb[(size_t) i]);
+            const auto y = dbToY (juce::jlimit (minDb, maxDb, responseDb[(size_t) i]));
             if (i == 0)
             {
                 responsePath.startNewSubPath (x, y);
@@ -172,7 +172,7 @@ void PluginEditorFX::paint (juce::Graphics& g)
 {
     auto area = getLocalBounds();
     constexpr int gap = 8;
-    const int toneHeight = (area.getHeight() - 2 * gap) / 3;
+    constexpr int toneHeight = 112;
     const int graphHeight = area.getHeight() - toneHeight - gap;
 
     const auto graphArea = area.removeFromTop (graphHeight);
@@ -187,7 +187,7 @@ void PluginEditorFX::resized()
 {
     auto area = getLocalBounds();
     constexpr int gap = 8;
-    const int toneHeight = (area.getHeight() - 2 * gap) / 3;
+    constexpr int toneHeight = 112;
     const int graphHeight = area.getHeight() - toneHeight - gap;
     area.removeFromTop (graphHeight + gap);
     const auto toneArea = area;
