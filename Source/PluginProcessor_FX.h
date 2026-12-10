@@ -17,6 +17,8 @@ public:
     void reset();
     int getLatencySamples() const;
     static constexpr int oversamplingFactor = 2;
+    // Linear gain that offsets the average (equal energy per octave) level change of the tone curve
+    static float getAutoGain (float trebleMidi, float bassMidi, double sampleRate);
     static ResponseCoefficients getResponseCoefficients (float trebleMidi, float bassMidi,
                                                           double sampleRate);
 

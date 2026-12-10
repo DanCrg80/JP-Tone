@@ -17,7 +17,16 @@ private:
 
     void timerCallback() override { repaint(); }
 
+    // Off | switch | On toggle bound to a bool parameter
+    struct SwitchToggle : juce::ToggleButton
+    {
+        void paintButton (juce::Graphics&, bool, bool) override;
+    };
+
     PluginProcessor& processor;
+    SwitchToggle autoGainSwitch;
+    juce::Label autoGainLabel { {}, "Auto Gain" };
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> autoGainAttachment;
     juce::Slider trebleSlider { juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox };
     juce::Slider bassSlider { juce::Slider::RotaryVerticalDrag, juce::Slider::NoTextBox };
     juce::Label bassValue, trebleValue;

@@ -68,7 +68,7 @@ private:
 
     juce::TextButton gearBtn { "Settings" };
     PresetBar presetBar { proc.apvts, proc.presetName, proc.presetFile, proc.presetFolder,
-                          makeFactoryPresets(), { "bypass", "inGain", "outGain" },
+                          makeFactoryPresets(), { "bypass", "inGain", "outGain", "autoGain" },
                           { pluginStyle::kCard, pluginStyle::kCardHi, pluginStyle::kLine,
                             pluginStyle::kText, pluginStyle::kDim } };
 };

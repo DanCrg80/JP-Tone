@@ -94,7 +94,14 @@ private:
                        *pOut    = nullptr,
                        *pBypass = nullptr,
                        *pTreble = nullptr,
-                       *pBass   = nullptr;
+                       *pBass   = nullptr,
+                       *pAutoGain = nullptr;
+
+    // Auto Gain: compensation for the tone shelves, smoothed per block
+    juce::SmoothedValue<float> autoGainSmoothed;
+    float autoGainTreble = std::numeric_limits<float>::quiet_NaN();
+    float autoGainBass   = std::numeric_limits<float>::quiet_NaN();
+    float autoGainTarget = 1.0f;
 
     ToneProcessor toneProcessor;
 

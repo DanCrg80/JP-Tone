@@ -182,6 +182,28 @@ ToneProcessor::ResponseCoefficients ToneProcessor::getResponseCoefficients (floa
     };
 }
 
+float ToneProcessor::getAutoGain (float trebleMidi, float bassMidi, double sampleRate)
+{
+    constexpr int numPoints = 96;
+    constexpr float minFrequency = 20.0f;
+    constexpr float maxFrequency = 20000.0f;
+
+    const auto coefficients = getResponseCoefficients (trebleMidi, bassMidi, sampleRate);
+    const auto oversampledRate = sampleRate * oversamplingFactor;
+    double power = 0.0;
+
+    for (int i = 0; i < numPoints; ++i)
+    {
+        const auto frequency = minFrequency * std::pow (maxFrequency / minFrequency,
+                                                        (float) i / (float) (numPoints - 1));
+        const auto magnitude = coefficients.treble->getMagnitudeForFrequency (frequency, oversampledRate)
+                             * coefficients.bass->getMagnitudeForFrequency (frequency, oversampledRate);
+        power += magnitude * magnitude;
+    }
+
+    return (float) (1.0 / std::sqrt (juce::jmax (1.0e-6, power / numPoints)));
+}
+
 void ToneProcessor::updateTreble (float midi)
 {
     if (std::abs (midi - currentTrebleMidi) < 0.0001f)
@@ -228,6 +250,7 @@ void PluginProcessor::initFxParameters()
 {
     pTreble = apvts.getRawParameterValue ("treble");
     pBass = apvts.getRawParameterValue ("bass");
+    pAutoGain = apvts.getRawParameterValue ("autoGain");
 }
 
 void PluginProcessor::addFxParameters (juce::AudioProcessorValueTreeState::ParameterLayout& layout)
@@ -235,6 +258,7 @@ void PluginProcessor::addFxParameters (juce::AudioProcessorValueTreeState::Param
     auto pid = [] (const juce::String& id) { return juce::ParameterID { id, 1 }; };
     layout.add (std::make_unique<juce::AudioParameterInt> (pid ("treble"), "Treble", -64, 63, 0));
     layout.add (std::make_unique<juce::AudioParameterInt> (pid ("bass"), "Bass", -64, 63, 0));
+    layout.add (std::make_unique<juce::AudioParameterBool> (pid ("autoGain"), "Auto Gain", false));
 }
 
 // =============================================================================
@@ -244,6 +268,9 @@ void PluginProcessor::prepareFx (double sampleRate, int samplesPerBlock)
 {
     const juce::dsp::ProcessSpec spec { sampleRate, (juce::uint32) samplesPerBlock, 2 };
     toneProcessor.prepare (spec, pTreble->load(), pBass->load());
+    autoGainTreble = autoGainBass = std::numeric_limits<float>::quiet_NaN();
+    autoGainSmoothed.reset (sampleRate, 0.02);
+    autoGainSmoothed.setCurrentAndTargetValue (1.0f);
     setLatencySamples (toneProcessor.getLatencySamples());
 }
 
@@ -259,5 +286,35 @@ void PluginProcessor::resetFx()
 // =============================================================================
 void PluginProcessor::processFx (juce::AudioBuffer<float>& buf)
 {
-    toneProcessor.process (buf, pTreble->load(), pBass->load());
+    const auto treble = pTreble->load();
+    const auto bass = pBass->load();
+    toneProcessor.process (buf, treble, bass);
+
+    if (pAutoGain->load() > 0.5f)
+    {
+        if (! (std::abs (treble - autoGainTreble) < 0.0001f && std::abs (bass - autoGainBass) < 0.0001f))
+        {
+            autoGainTreble = treble;
+            autoGainBass = bass;
+            autoGainTarget = ToneProcessor::getAutoGain (treble, bass, sr);
+        }
+    }
+    else
+    {
+        autoGainTarget = 1.0f;
+        autoGainTreble = autoGainBass = std::numeric_limits<float>::quiet_NaN();
+    }
+
+    autoGainSmoothed.setTargetValue (autoGainTarget);
+
+    if (! autoGainSmoothed.isSmoothing() && autoGainTarget == 1.0f)
+        return;
+
+    const auto numChannels = juce::jmin (2, buf.getNumChannels());
+    for (int i = 0; i < buf.getNumSamples(); ++i)
+    {
+        const auto gain = autoGainSmoothed.getNextValue();
+        for (int c = 0; c < numChannels; ++c)
+            buf.getWritePointer (c)[i] *= gain;
+    }
 }

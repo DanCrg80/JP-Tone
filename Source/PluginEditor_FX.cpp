@@ -140,6 +140,28 @@ namespace
     }
 }
 
+void PluginEditorFX::SwitchToggle::paintButton (juce::Graphics& g, bool, bool)
+{
+    const bool on = getToggleState();
+    const auto r = getLocalBounds().toFloat();
+    const auto track = juce::Rectangle<float> (34.0f, 16.0f).withCentre (r.getCentre());
+    const auto thumbD = track.getHeight() - 4.0f;
+
+    g.setFont (juce::Font (juce::FontOptions (12.0f)));
+    g.setColour (on ? pluginStyle::kDim : pluginStyle::kText);
+    g.drawText ("Off", r.withRight (track.getX() - 6.0f).toNearestInt(),
+                juce::Justification::centredRight, false);
+    g.setColour (on ? pluginStyle::kText : pluginStyle::kDim);
+    g.drawText ("On", r.withLeft (track.getRight() + 6.0f).toNearestInt(),
+                juce::Justification::centredLeft, false);
+
+    g.setColour (on ? pluginStyle::kAccent : pluginStyle::kLine);
+    g.fillRoundedRectangle (track, track.getHeight() * 0.5f);
+    g.setColour (pluginStyle::kText);
+    g.fillEllipse (on ? track.getRight() - 2.0f - thumbD : track.getX() + 2.0f,
+                   track.getY() + 2.0f, thumbD, thumbD);
+}
+
 PluginEditorFX::PluginEditorFX (PluginProcessor& p) : processor (p)
 {
     for (auto* slider : { &trebleSlider, &bassSlider })
@@ -162,7 +184,14 @@ PluginEditorFX::PluginEditorFX (PluginProcessor& p) : processor (p)
         label->setColour (juce::Label::textColourId, pluginStyle::kDim);
     }
 
-    for (auto* label : { &bassValue, &trebleValue, &bassLabel, &trebleLabel })
+    autoGainAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (
+        p.apvts, "autoGain", autoGainSwitch);
+    autoGainLabel.setJustificationType (juce::Justification::centred);
+    autoGainLabel.setFont (juce::Font (juce::FontOptions (12.0f)));
+    autoGainLabel.setColour (juce::Label::textColourId, pluginStyle::kDim);
+    addAndMakeVisible (autoGainSwitch);
+
+    for (auto* label : { &bassValue, &trebleValue, &bassLabel, &trebleLabel, &autoGainLabel })
         addAndMakeVisible (*label);
 
     startTimerHz (30);
@@ -202,6 +231,10 @@ void PluginEditorFX::resized()
         toneArea.getX() + bassX, knobY, knobWidth, knobHeight);
     const auto trebleBounds = juce::Rectangle<int> (
         toneArea.getX() + trebleX, knobY, knobWidth, knobHeight);
+
+    const auto autoGainCentreX = (bassBounds.getCentreX() + trebleBounds.getCentreX()) / 2;
+    autoGainLabel.setBounds (autoGainCentreX - 50, bassBounds.getY() + 10, 100, 16);
+    autoGainSwitch.setBounds (autoGainCentreX - 50, bassBounds.getY() + 28, 100, 26);
 
     bassSlider.setBounds (bassBounds.withTrimmedBottom (18));
     bassValue.setBounds (bassBounds.getX(), bassBounds.getBottom() - 18, bassBounds.getWidth(), 18);
