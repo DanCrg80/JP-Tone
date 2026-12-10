@@ -52,21 +52,6 @@ private:
 
     PluginEditorFX fxContent;
 
-    // -------------------------------------------------------------------------
-    // Settings Overlay Card (Toggled via top-right "Settings" button)
-    // -------------------------------------------------------------------------
-    struct SettingsPage : juce::Component
-    {
-        explicit SettingsPage (PluginProcessor&);
-        void paint (juce::Graphics&) override;
-        void resized() override;
-
-        PluginProcessor& proc;
-        juce::TextButton open { "Open" };
-        juce::TextEditor path;                                    // Editable user preset directory
-    } settings { proc };
-
-    juce::TextButton gearBtn { "Settings" };
     PresetBar presetBar { proc.apvts, proc.presetName, proc.presetFile, proc.presetFolder,
                           makeFactoryPresets(), { "bypass", "inGain", "outGain", "autoGain" },
                           { pluginStyle::kCard, pluginStyle::kCardHi, pluginStyle::kLine,

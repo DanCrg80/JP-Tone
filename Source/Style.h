@@ -173,8 +173,10 @@ namespace pluginStyle
         {
             const bool on = b.getToggleState();
             auto r = b.getLocalBounds().toFloat();
-            roundBox (g, r, r.getHeight() * 0.5f, hover ? kCardHi : kCard, on ? kAccent : kLine, on ? 1.5f : 1.f);
-            g.setColour (on ? kAccent : kDim);
+            const auto onColour = b.isColourSpecified (juce::ToggleButton::tickColourId)
+                                ? b.findColour (juce::ToggleButton::tickColourId) : kAccent;
+            roundBox (g, r, r.getHeight() * 0.5f, hover ? kCardHi : kCard, on ? onColour : kLine, on ? 1.5f : 1.f);
+            g.setColour (on ? onColour : kDim);
             g.setFont (juce::Font (juce::FontOptions (11.f, juce::Font::bold)));
             g.drawText (b.getButtonText(), b.getLocalBounds(), juce::Justification::centred, false);
         }

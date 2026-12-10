@@ -80,81 +80,17 @@ PluginContent::PluginContent (PluginProcessor& p) : proc (p), fxContent (p)
     addAndMakeVisible (fxContent);
 
     // 2. HEADER BYPASS TOGGLE
+    bypassBtn.setColour (juce::ToggleButton::tickColourId, pluginStyle::kAmber);   // Orange while bypassed
     addAndMakeVisible (bypassBtn);
-    bypassBtn.setBounds (532, 14, 70, 28);
+    bypassBtn.setBounds (618, 14, 70, 28);   // Top-right corner
     bypAtt = std::make_unique<BA> (proc.apvts, "bypass", bypassBtn);
 
-    // 3. TOP PRESET BAR & SETTINGS OVERLAY PAGE
+    // 3. TOP PRESET BAR
     presetBar.setBounds (160, 14, 350, 28);  // < [ name v ] > [=]
     addAndMakeVisible (presetBar);
 
-    gearBtn.setBounds (616, 14, 72, 28);
-    addAndMakeVisible (gearBtn);
-
-    settings.setBounds (150, 64, 400, 274);
-    settings.setVisible (false);
-    addChildComponent (settings);
-
-    gearBtn.onClick = [this]
-    {
-        settings.setVisible (! settings.isVisible());
-        settings.toFront (false);
-        gearBtn.setToggleState (settings.isVisible(), juce::dontSendNotification);   // Teal while the page is open
-    };
-
     // 4. START UI REFRESH TIMER (30 Hz for meters & parameter sync)
     startTimerHz (30);
-}
-
-PluginContent::SettingsPage::SettingsPage (PluginProcessor& p) : proc (p)
-{
-    setOpaque (true);
-
-    // 1. USER PRESET PATH INPUT & FOLDER LAUNCHER
-    addAndMakeVisible (open);
-
-    path.setMultiLine (false);
-    path.setColour (juce::TextEditor::textColourId, pluginStyle::kText);
-    path.setColour (juce::TextEditor::backgroundColourId, pluginStyle::kPlot);
-    path.setColour (juce::TextEditor::outlineColourId, pluginStyle::kLine);
-    path.setColour (juce::TextEditor::focusedOutlineColourId, pluginStyle::kAccent);
-    path.setText (p.presetFolder.getFullPathName(), false);
-
-    // Update preset folder live as soon as a valid absolute path is entered
-    path.onTextChange = [this]
-    {
-        const auto txt = path.getText().trim();
-        if (juce::File::isAbsolutePath (txt))
-            proc.presetFolder = juce::File (txt);
-    };
-    addAndMakeVisible (path);
-
-    // Create folder if missing, then reveal it in the OS file manager
-    open.onClick = [this]
-    {
-        proc.presetFolder.createDirectory();
-        if (! juce::Process::openDocument (proc.presetFolder.getFullPathName(), {}))
-            proc.presetFolder.startAsProcess();
-    };
-}
-
-void PluginContent::SettingsPage::resized()
-{
-    // 1. USER PRESET PATH ROW (Editable path text box + "Open" folder button)
-    path.setBounds (16, 70, 302, 28);
-    open.setBounds (328, 70, 56, 28);
-}
-
-void PluginContent::SettingsPage::paint (juce::Graphics& g)
-{
-    // 1. BACKGROUND & OUTER CARD FRAME
-    g.fillAll (pluginStyle::kBg);
-    pluginStyle::card (g, getLocalBounds(), "Settings");
-
-    // 2. USER PRESET PATH SECTION
-    g.setColour (pluginStyle::kDim);
-    g.setFont (juce::Font (juce::FontOptions (12.f)));
-    g.drawText ("User preset path", 16, 46, 368, 20, juce::Justification::centredLeft);
 }
 
 void PluginContent::resized() {}
@@ -173,10 +109,7 @@ void PluginContent::timerCallback()
         }
     }
 
-    // 2. SETTINGS & REAL-TIME METER REPAINT
-    if (settings.isVisible())
-        settings.repaint();
-
+    // 2. REAL-TIME METER REPAINT
     repaint();
 }
 
@@ -281,8 +214,8 @@ void PluginContent::paintReadout (juce::Graphics& g)
     juce::String name, value;
     const auto mp = getMouseXYRelative();
 
-    // 1. HOVER DETECTION (Only when cursor is inside window & settings closed)
-    if (isMouseOver (true) && getLocalBounds().contains (mp) && ! settings.isVisible())
+    // 1. HOVER DETECTION (Only when cursor is inside window)
+    if (isMouseOver (true) && getLocalBounds().contains (mp))
     {
         auto* c = getComponentAt (mp);
         auto under = [&] (juce::Component& k) { return c == &k || k.isParentOf (c); };
@@ -300,7 +233,6 @@ void PluginContent::paintReadout (juce::Graphics& g)
 
         // 1b. Header Buttons & Preset Bar
         if (under (bypassBtn))       { name = "Bypass";   value = bypassBtn.getToggleState() ? "on" : "off"; }
-        else if (under (gearBtn))    { name = "Settings"; }
         else if (under (presetBar))  { name = "Preset";   value = proc.presetName; }
     }
 
