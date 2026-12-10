@@ -233,8 +233,8 @@ void PluginProcessor::initFxParameters()
 void PluginProcessor::addFxParameters (juce::AudioProcessorValueTreeState::ParameterLayout& layout)
 {
     auto pid = [] (const juce::String& id) { return juce::ParameterID { id, 1 }; };
-    layout.add (std::make_unique<juce::AudioParameterInt> (pid ("treble"), "Treble", 0, 127, 64));
-    layout.add (std::make_unique<juce::AudioParameterInt> (pid ("bass"), "Bass", 0, 127, 64));
+    layout.add (std::make_unique<juce::AudioParameterInt> (pid ("treble"), "Treble", -64, 63, 0));
+    layout.add (std::make_unique<juce::AudioParameterInt> (pid ("bass"), "Bass", -64, 63, 0));
 }
 
 // =============================================================================
@@ -243,7 +243,7 @@ void PluginProcessor::addFxParameters (juce::AudioProcessorValueTreeState::Param
 void PluginProcessor::prepareFx (double sampleRate, int samplesPerBlock)
 {
     const juce::dsp::ProcessSpec spec { sampleRate, (juce::uint32) samplesPerBlock, 2 };
-    toneProcessor.prepare (spec, pTreble->load() - 64.0f, pBass->load() - 64.0f);
+    toneProcessor.prepare (spec, pTreble->load(), pBass->load());
     setLatencySamples (toneProcessor.getLatencySamples());
 }
 
@@ -259,5 +259,5 @@ void PluginProcessor::resetFx()
 // =============================================================================
 void PluginProcessor::processFx (juce::AudioBuffer<float>& buf)
 {
-    toneProcessor.process (buf, pTreble->load() - 64.0f, pBass->load() - 64.0f);
+    toneProcessor.process (buf, pTreble->load(), pBass->load());
 }

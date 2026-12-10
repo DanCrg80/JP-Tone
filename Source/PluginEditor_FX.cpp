@@ -144,8 +144,8 @@ PluginEditorFX::PluginEditorFX (PluginProcessor& p) : processor (p)
 {
     for (auto* slider : { &trebleSlider, &bassSlider })
     {
-        slider->setRange (0.0, 127.0, 1.0);
-        slider->setDoubleClickReturnValue (true, 64.0);
+        slider->setRange (-64.0, 63.0, 1.0);
+        slider->setDoubleClickReturnValue (true, 0.0);
         slider->setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
         addAndMakeVisible (*slider);
     }
@@ -177,8 +177,8 @@ void PluginEditorFX::paint (juce::Graphics& g)
 
     const auto graphArea = area.removeFromTop (graphHeight);
     pluginStyle::card (g, graphArea, "GRAPH");
-    drawEqResponse (g, graphArea, (float) trebleSlider.getValue() - 64.0f,
-                    (float) bassSlider.getValue() - 64.0f, processor.getSampleRate());
+    drawEqResponse (g, graphArea, (float) trebleSlider.getValue(),
+                    (float) bassSlider.getValue(), processor.getSampleRate());
     area.removeFromTop (gap);
     pluginStyle::card (g, area, "TONE");
 }
