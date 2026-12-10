@@ -223,7 +223,7 @@ void PluginEditorFX::resized()
     constexpr int knobWidth = 72;
     constexpr int knobHeight = 74;
     constexpr float outerControlCenterOffset = 52.0f;
-    const auto knobY = toneArea.getBottom() - knobHeight - 18;
+    const auto knobY = toneArea.getBottom() - knobHeight - 2;
     const auto centerSpacing = (toneArea.getWidth() + 2.0f * outerControlCenterOffset) / 3.0f;
     const auto bassX = juce::roundToInt (-outerControlCenterOffset + centerSpacing - knobWidth * 0.5f);
     const auto trebleX = juce::roundToInt (-outerControlCenterOffset + 2.0f * centerSpacing - knobWidth * 0.5f);
@@ -238,8 +238,8 @@ void PluginEditorFX::resized()
 
     bassSlider.setBounds (bassBounds.withTrimmedBottom (18));
     bassValue.setBounds (bassBounds.getX(), bassBounds.getBottom() - 18, bassBounds.getWidth(), 18);
-    bassLabel.setBounds (bassBounds.getX() - 10, bassBounds.getBottom(), bassBounds.getWidth() + 20, 16);
+    bassLabel.setBounds (bassBounds.getX() - 10, bassBounds.getY() - 16, bassBounds.getWidth() + 20, 16);
     trebleSlider.setBounds (trebleBounds.withTrimmedBottom (18));
     trebleValue.setBounds (trebleBounds.getX(), trebleBounds.getBottom() - 18, trebleBounds.getWidth(), 18);
-    trebleLabel.setBounds (trebleBounds.getX() - 10, trebleBounds.getBottom(), trebleBounds.getWidth() + 20, 16);
+    trebleLabel.setBounds (trebleBounds.getX() - 10, trebleBounds.getY() - 16, trebleBounds.getWidth() + 20, 16);
 }
