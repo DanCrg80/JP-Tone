@@ -101,6 +101,71 @@ namespace pluginStyle
         // -------------------------------------------------------------------------
         static juce::Font valueFont() { return juce::Font (juce::FontOptions (11.0f, juce::Font::plain)); }
         juce::Font getComboBoxFont (juce::ComboBox&) override { return valueFont(); }
+        juce::Font getPopupMenuFont() override { return juce::Font (juce::FontOptions ("Avenir", "Light", 16.f)); }
+
+        void drawPopupMenuItem (juce::Graphics& g, const juce::Rectangle<int>& area,
+                                bool isSeparator, bool isActive, bool isHighlighted, bool isTicked, bool hasSubMenu,
+                                const juce::String& text, const juce::String& shortcutKeyText,
+                                const juce::Drawable* icon, const juce::Colour* textColour) override
+        {
+            LookAndFeel_V4::drawPopupMenuItem (g, area, isSeparator, isActive, isHighlighted, false, hasSubMenu,
+                                               text, shortcutKeyText, icon, textColour);
+
+            if (isSeparator)
+                return;
+
+            auto itemArea = area.reduced (1);
+            itemArea.reduce (juce::jmin (5, area.getWidth() / 20), 0);
+            const auto maxFontHeight = (float) itemArea.getHeight() / 1.3f;
+            auto iconArea = itemArea.removeFromLeft (juce::roundToInt (maxFontHeight)).toFloat();
+
+            if (icon != nullptr)
+            {
+                itemArea.removeFromLeft (juce::roundToInt (maxFontHeight * 0.5f));
+            }
+            else if (isTicked)
+            {
+                const auto tickColour = isHighlighted && isActive
+                                      ? findColour (juce::PopupMenu::highlightedTextColourId)
+                                      : (textColour == nullptr ? findColour (juce::PopupMenu::textColourId)
+                                                               : *textColour)
+                                            .withMultipliedAlpha (isActive ? 1.0f : 0.5f);
+                g.setColour (tickColour);
+                const auto tickBounds = iconArea.reduced (iconArea.getWidth() * 0.275f,
+                                                          iconArea.getHeight() * 0.125f);
+                const auto tick = getTickShape (1.0f);
+                g.fillPath (tick, tick.getTransformToScaleToFit (tickBounds, true));
+            }
+
+            if (hasSubMenu)
+            {
+                const auto arrowHeight = 0.6f * getPopupMenuFont().getAscent();
+                const auto arrowArea = itemArea.removeFromRight ((int) arrowHeight).toFloat();
+                const auto backgroundColour = isHighlighted && isActive
+                                            ? findColour (juce::PopupMenu::highlightedBackgroundColourId)
+                                            : findColour (juce::PopupMenu::backgroundColourId);
+                const auto arrowColour = isHighlighted && isActive
+                                       ? findColour (juce::PopupMenu::highlightedTextColourId)
+                                       : (textColour == nullptr ? findColour (juce::PopupMenu::textColourId)
+                                                                : *textColour)
+                                             .withMultipliedAlpha (isActive ? 1.0f : 0.5f);
+
+                g.setColour (backgroundColour);
+                g.fillRect (arrowArea.withX (arrowArea.getX() - 2.0f)
+                                     .withWidth (arrowArea.getWidth() + 2.0f));
+
+                const auto arrowSize = arrowHeight * 0.75f;
+                const auto arrowLeft = arrowArea.getCentreX() - arrowSize * 0.3f;
+                const auto centreY = arrowArea.getCentreY();
+                juce::Path arrow;
+                arrow.startNewSubPath (arrowLeft, centreY - arrowSize * 0.5f);
+                arrow.lineTo (arrowLeft + arrowSize * 0.6f, centreY);
+                arrow.lineTo (arrowLeft, centreY + arrowSize * 0.5f);
+                g.setColour (arrowColour);
+                g.strokePath (arrow, juce::PathStrokeType (1.5f, juce::PathStrokeType::curved,
+                                                            juce::PathStrokeType::rounded));
+            }
+        }
 
         // Parameter title labels use 12 pt; value readouts ("value" ID or slider children) keep their assigned font
         juce::Font getLabelFont (juce::Label& l) override

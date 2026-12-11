@@ -111,7 +111,7 @@ void PresetBar::paint (juce::Graphics& g)
         {
             // [ Preset Name v ] Narrower horizontal scale (80%) fits longer names cleanly
             g.setColour (colours.text);
-            g.setFont (juce::Font (juce::FontOptions (14.0f * s, juce::Font::plain)));
+            g.setFont (juce::Font (juce::FontOptions ("Avenir", "Light", 16.0f * s)));
             g.drawText (presetName, r.withTrimmedLeft (12.0f * s).withTrimmedRight (28.0f * s),
                         juce::Justification::centredLeft, true);
 
@@ -407,6 +407,7 @@ void PresetBar::showPresetMenu()
     juce::PopupMenu factoryMenu, userMenu, menu;
     buildFactoryMenu (factoryMenu);
     addUserItems (userMenu, presetFolder);
+    menu.setLookAndFeel (&getLookAndFeel());
 
     if (userPresets.empty())
         userMenu.addItem (-1, "(no user presets)", false, false);
@@ -445,6 +446,7 @@ void PresetBar::showMainMenu()
     juce::PopupMenu factoryMenu, userMenu, menu;
     buildFactoryMenu (factoryMenu);
     addUserItems (userMenu, presetFolder);
+    menu.setLookAndFeel (&getLookAndFeel());
 
     if (userPresets.empty())
         userMenu.addItem (-1, "(no user presets)", false, false);

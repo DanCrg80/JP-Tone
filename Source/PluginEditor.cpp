@@ -180,18 +180,18 @@ void PluginContent::paint (juce::Graphics& g)
     g.setColour (pluginStyle::kLine);
     g.fillRect (0, 56, getWidth(), 1);
 
-    // 2. LAYOUT CARDS & LABELS (Center FX Panel + Input/Output Sidebars)
+    // 2. LAYOUT CARDS & LABELS (Center FX Panel + INPUT/OUTPUT Sidebars)
     pluginStyle::card (g, { 12, 64, 92, 396 }, "");
     pluginStyle::card (g, { 596, 64, 92, 396 }, "");
 
     g.setColour (pluginStyle::kText);
-    g.setFont (juce::Font (juce::FontOptions ("Avenir", "Light", 13.f)));
-    g.drawText ("INPUT", 12, 72, 92, 20, juce::Justification::centred, false);
-    g.drawText ("OUTPUT", 596, 72, 92, 20, juce::Justification::centred, false);
+    g.setFont (juce::Font (juce::FontOptions ("Avenir", "Light", 18.0f)));
+    g.drawText ("IN", 12, 72, 92, 20, juce::Justification::centred, false);
+    g.drawText ("OUT", 596, 72, 92, 20, juce::Justification::centred, false);
 
     // 3. FOOTER & HOVER/DRAG VALUE READOUT
     g.setColour (pluginStyle::kDim);
-    g.setFont (juce::Font (juce::FontOptions ("Avenir", "Light", 11.5f)));
+    g.setFont (juce::Font (juce::FontOptions ("Avenir", "Light", 16.0f)));
     const auto footerText = "v" + juce::String (JucePlugin_VersionString);
     g.drawText (footerText, 388, 462, 300, 20, juce::Justification::centredRight, false);
     paintReadout (g);
