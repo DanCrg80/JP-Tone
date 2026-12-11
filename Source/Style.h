@@ -51,14 +51,14 @@ namespace pluginStyle
         }
     }
 
-    // Draws a rounded card container with an uppercase title in the top-left corner
+    // Draws a rounded card container with a centred uppercase title
     inline void card (juce::Graphics& g, juce::Rectangle<int> r, const juce::String& title)
     {
         roundBox (g, r.toFloat(), 12.f, kCard, kLine);
-        g.setColour (kDim);
-        g.setFont (juce::Font (juce::FontOptions (11.f, juce::Font::bold)));
+        g.setColour (kText);
+        g.setFont (juce::Font (juce::FontOptions ("Avenir", "Light", 18.f)));
         g.drawText (title.toUpperCase(), r.getX() + 16, r.getY() + 8, r.getWidth() - 32, 20,
-                    juce::Justification::centredLeft, false);
+                    juce::Justification::centred, false);
     }
 
     // =============================================================================
@@ -97,9 +97,10 @@ namespace pluginStyle
         }
 
         // -------------------------------------------------------------------------
-        // 3a. Typography (Shared 11 pt value font for Speed drop-down & knob values)
+        // 3a. Typography
         // -------------------------------------------------------------------------
         static juce::Font valueFont() { return juce::Font (juce::FontOptions (11.0f, juce::Font::plain)); }
+        static juce::Font knobFont() { return juce::Font (juce::FontOptions ("Avenir", "Light", 16.f)); }
         juce::Font getComboBoxFont (juce::ComboBox&) override { return valueFont(); }
         juce::Font getPopupMenuFont() override { return juce::Font (juce::FontOptions ("Avenir", "Light", 16.f)); }
 
@@ -167,10 +168,11 @@ namespace pluginStyle
             }
         }
 
-        // Parameter title labels use 12 pt; value readouts ("value" ID or slider children) keep their assigned font
+        // Knob labels and value readouts keep their assigned font.
         juce::Font getLabelFont (juce::Label& l) override
         {
-            if (l.getComponentID() == "value" || dynamic_cast<juce::Slider*> (l.getParentComponent()) != nullptr)
+            if (l.getComponentID() == "value" || l.getComponentID() == "knob-label"
+                || dynamic_cast<juce::Slider*> (l.getParentComponent()) != nullptr)
                 return l.getFont();
 
             return juce::Font (juce::FontOptions (12.f));
@@ -242,7 +244,7 @@ namespace pluginStyle
                                 ? b.findColour (juce::ToggleButton::tickColourId) : kAccent;
             roundBox (g, r, r.getHeight() * 0.5f, hover ? kCardHi : kCard, on ? onColour : kLine, on ? 1.5f : 1.f);
             g.setColour (on ? onColour : kDim);
-            g.setFont (juce::Font (juce::FontOptions ("Avenir", "Light", 16.f)));
+            g.setFont (knobFont());
             g.drawText (b.getButtonText(), b.getLocalBounds(), juce::Justification::centred, false);
         }
 

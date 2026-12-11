@@ -10,7 +10,7 @@ namespace
     {
         valueLabel.setComponentID ("value");
         valueLabel.setJustificationType (juce::Justification::centred);
-        valueLabel.setFont (pluginStyle::LookAndFeel::valueFont());
+        valueLabel.setFont (pluginStyle::LookAndFeel::knobFont());
         valueLabel.setColour (juce::Label::textColourId, pluginStyle::kText);
         valueLabel.setColour (juce::Label::backgroundColourId, juce::Colours::transparentBlack);
         valueLabel.setColour (juce::Label::outlineColourId, juce::Colours::transparentBlack);
@@ -156,7 +156,7 @@ void PluginEditorFX::SwitchToggle::paintButton (juce::Graphics& g, bool, bool)
     const auto track = juce::Rectangle<float> (34.0f, 16.0f).withCentre (r.getCentre());
     const auto thumbD = track.getHeight() - 4.0f;
 
-    g.setFont (juce::Font (juce::FontOptions (12.0f)));
+    g.setFont (pluginStyle::LookAndFeel::knobFont());
     g.setColour (on ? pluginStyle::kDim : pluginStyle::kText);
     g.drawText ("Off", r.withRight (track.getX() - 6.0f).toNearestInt(),
                 juce::Justification::centredRight, false);
@@ -186,18 +186,16 @@ PluginEditorFX::PluginEditorFX (PluginProcessor& p) : processor (p)
 
     configureKnobValueLabel (bassValue, bassSlider);
     configureKnobValueLabel (trebleValue, trebleSlider);
-    for (auto* label : { &bassLabel, &trebleLabel })
+    for (auto* label : { &bassLabel, &trebleLabel, &autoGainLabel })
     {
+        label->setComponentID ("knob-label");
         label->setJustificationType (juce::Justification::centred);
-        label->setFont (juce::Font (juce::FontOptions (12.0f)));
+        label->setFont (pluginStyle::LookAndFeel::knobFont());
         label->setColour (juce::Label::textColourId, pluginStyle::kDim);
     }
 
     autoGainAttachment = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (
         p.apvts, "autoGain", autoGainSwitch);
-    autoGainLabel.setJustificationType (juce::Justification::centred);
-    autoGainLabel.setFont (juce::Font (juce::FontOptions (12.0f)));
-    autoGainLabel.setColour (juce::Label::textColourId, pluginStyle::kDim);
     addAndMakeVisible (autoGainSwitch);
 
     for (auto* label : { &bassValue, &trebleValue, &bassLabel, &trebleLabel, &autoGainLabel })

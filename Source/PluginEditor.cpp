@@ -17,11 +17,11 @@ juce::Slider* PluginContent::addKnob (const char* id, const char* label, juce::R
     if (auto* par = proc.apvts.getParameter (id))
         s->setDoubleClickReturnValue (true, par->convertFrom0to1 (par->getDefaultValue()));
 
-    // 2. CLICK-TO-EDIT VALUE LABEL (10 pt text below the knob; Enter/Esc)
+    // 2. CLICK-TO-EDIT VALUE LABEL (Below the knob; Enter/Esc)
     auto* vl = valueLabels.add (new juce::Label ({}, {}));
     vl->setComponentID ("value");
     vl->setJustificationType (juce::Justification::centred);
-    vl->setFont (pluginStyle::LookAndFeel::valueFont());       // Same font as the Speed drop-down
+    vl->setFont (pluginStyle::LookAndFeel::knobFont());
     vl->setColour (juce::Label::textColourId, pluginStyle::kText);
     vl->setColour (juce::Label::backgroundColourId, juce::Colours::transparentBlack);
     vl->setColour (juce::Label::outlineColourId, juce::Colours::transparentBlack);
@@ -59,6 +59,8 @@ juce::Slider* PluginContent::addKnob (const char* id, const char* label, juce::R
 
     // 3. PARAMETER TITLE LABEL (Centred 16 px strip below the value readout)
     auto* l = labels.add (new juce::Label ({}, label));
+    l->setComponentID ("knob-label");
+    l->setFont (pluginStyle::LookAndFeel::knobFont());
     l->setJustificationType (juce::Justification::centred);
     l->setBounds (b.getX() - 10, b.getY() - 20, b.getWidth() + 20, 16);
     addAndMakeVisible (l);
@@ -85,7 +87,7 @@ PluginContent::PluginContent (PluginProcessor& p) : proc (p), fxContent (p)
     bypAtt = std::make_unique<BA> (proc.apvts, "bypass", bypassBtn);
 
     // 3. TOP PRESET BAR
-    presetBar.setBounds (160, 14, 350, 28);  // < [ name v ] > [=]
+    presetBar.setBounds ((getWidth() - 350) / 2, 14, 350, 28);  // < [ name v ] > [=]
     addAndMakeVisible (presetBar);
 
     // 4. START UI REFRESH TIMER (30 Hz for meters & parameter sync)

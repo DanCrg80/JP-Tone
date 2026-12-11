@@ -421,7 +421,7 @@ void PresetBar::showPresetMenu()
     // =========================================================================
     // 2. SHOW MENU ASYNCHRONOUSLY & APPLY SELECTED PRESET
     // =========================================================================
-    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this).withMinimumWidth (getWidth() / 2),
+    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this),
                         [safe = juce::Component::SafePointer<PresetBar> (this)] (int id)
                         {
                             if (safe == nullptr || id <= 0)
