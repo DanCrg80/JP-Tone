@@ -15,26 +15,29 @@ juce::AudioProcessorValueTreeState::ParameterLayout PluginProcessor::createLayou
     // -------------------------------------------------------------------------
     // 1. Universal Input / Output Gains & Bypass
     // -------------------------------------------------------------------------
-    // Linear gain 0..2 (default 1.0 = 0.00 dB, max 2.0 = +6.02 dB), displayed & parsed in dB
+    // Linear gain (default 1.0 = 0.00 dB, maximum set by maxInputOutputGainDb), displayed & parsed in dB
+    const auto maxLinearGain = juce::Decibels::decibelsToGain (maxInputOutputGainDb);
     auto dbText = [] (float v, int)
     {
         return v <= 0.0001f ? juce::String ("-inf dB")
                             : juce::String (juce::Decibels::gainToDecibels (v), 2) + " dB";
     };
-    auto dbFromText = [] (const juce::String& t)
+    auto dbFromText = [maxLinearGain] (const juce::String& t)
     {
         const auto s = t.trim();
         if (s.startsWithIgnoreCase ("-inf"))
             return 0.f;
-        return juce::jlimit (0.f, 2.f, juce::Decibels::decibelsToGain (s.getFloatValue(), -80.f));
+        return juce::jlimit (0.f, maxLinearGain, juce::Decibels::decibelsToGain (s.getFloatValue(), -80.f));
     };
 
     auto gainAttr = juce::AudioParameterFloatAttributes()
                         .withStringFromValueFunction (dbText)
                         .withValueFromStringFunction (dbFromText);
 
-    l.add (std::make_unique<APF> (pid ("inGain"),  "Input Gain",  juce::NormalisableRange<float> (0.f, 2.f, 0.001f), 1.f, gainAttr));
-    l.add (std::make_unique<APF> (pid ("outGain"), "Output Gain", juce::NormalisableRange<float> (0.f, 2.f, 0.001f), 1.f, gainAttr));
+    auto gainRange = juce::NormalisableRange<float> (0.f, maxLinearGain, 0.001f);
+    gainRange.setSkewForCentre (1.f);
+    l.add (std::make_unique<APF> (pid ("inGain"),  "Input Gain",  gainRange, 1.f, gainAttr));
+    l.add (std::make_unique<APF> (pid ("outGain"), "Output Gain", gainRange, 1.f, gainAttr));
     l.add (std::make_unique<APB> (pid ("bypass"),  "Bypass", false));
 
     // -------------------------------------------------------------------------
@@ -110,7 +113,7 @@ void PluginProcessor::processBlock (juce::AudioBuffer<float>& buf, juce::MidiBuf
     if (n <= 0 || ch <= 0 || pBypass->load() > 0.5f)
         return;
 
-    // Read linear gain values directly from APVTS (range 0.0 .. 2.0, where 1.0 = 0.00 dB)
+    // Read linear gain values directly from APVTS (range 0.0 .. +18.00 dB, where 1.0 = 0.00 dB)
     const float inGain  = pIn->load();
     const float outGain = pOut->load();
 

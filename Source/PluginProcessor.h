@@ -42,6 +42,8 @@ public:
     // =========================================================================
     // 3. PARAMETERS & PRESET MANAGEMENT STATE (Shared with UI / PresetBar)
     // =========================================================================
+    static constexpr float maxInputOutputGainDb = 18.0f;
+
     juce::AudioProcessorValueTreeState apvts;
     juce::String presetName { "Default Preset" }, presetFile;   // Active user preset path ("" = embedded factory preset)
 

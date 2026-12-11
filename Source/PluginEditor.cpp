@@ -112,9 +112,12 @@ void PluginContent::timerCallback()
     repaint();
 }
 
-// Draws a stereo peak meter (-60 dB to +6 dB) with a latched clip indicator box above it and dB scale labels to the right
+// Draws a stereo peak meter (-60 dB to +18 dB) with a latched clip indicator box above it
 static void meter (juce::Graphics& g, juce::Rectangle<int> r, const float* lin, bool clip, juce::Rectangle<int> clipBox)
 {
+    constexpr float minDb = -60.0f;
+    constexpr float maxDb = PluginProcessor::maxInputOutputGainDb;
+    constexpr float dbRange = maxDb - minDb;
     const auto f = r.toFloat();
 
     // 1. CLIP INDICATOR BOX (Dark when clean, glowing red once > 0 dB)
@@ -126,9 +129,9 @@ static void meter (juce::Graphics& g, juce::Rectangle<int> r, const float* lin, 
     // 2. STEREO LEVEL BARS (Left / Right vertical stripes with dB gradient)
     juce::ColourGradient grad (juce::Colour (230, 60, 60), f.getX(), f.getY(),
                                juce::Colour (54, 209, 196), f.getX(), f.getBottom(), false);
-    grad.addColour (0.09, juce::Colour (230, 60, 60));   //  0 dB (red)
-    grad.addColour (0.18, juce::Colour (245, 200, 60));  // -6 dB (yellow)
-    grad.addColour (0.34, juce::Colour (120, 220, 120)); // -16 dB (green -> teal)
+    grad.addColour ((maxDb - 0.0f) / dbRange, juce::Colour (230, 60, 60));   //  0 dB (red)
+    grad.addColour ((maxDb + 6.0f) / dbRange, juce::Colour (245, 200, 60));  // -6 dB (yellow)
+    grad.addColour ((maxDb + 16.0f) / dbRange, juce::Colour (120, 220, 120)); // -16 dB (green -> teal)
 
     for (int c = 0; c < 2; ++c)
     {
@@ -137,9 +140,9 @@ static void meter (juce::Graphics& g, juce::Rectangle<int> r, const float* lin, 
         g.setColour (juce::Colour (12, 14, 19));
         g.fillRoundedRectangle (s, 2.f);
 
-        // Convert linear peak amplitude to normalized bar height (-60 .. +6 dB)
+        // Convert linear peak amplitude to normalized bar height (-60 .. +18 dB)
         const float db = 20.f * std::log10 (juce::jmax (lin[c], 1.0e-6f));
-        const float frac = juce::jlimit (0.f, 1.f, (db + 60.f) / 66.f);
+        const float frac = juce::jlimit (0.f, 1.f, (db - minDb) / dbRange);
         const float h = s.getHeight() * frac;
 
         if (h > 0.5f)
@@ -149,10 +152,14 @@ static void meter (juce::Graphics& g, juce::Rectangle<int> r, const float* lin, 
         }
     }
 
-    // 3. 0 dB MARKER (Horizontal line across both stripes)
-    const float zeroY = f.getY() + f.getHeight() * (1.f - 60.f / 66.f);
-    g.setColour (pluginStyle::kText.withAlpha (0.85f));
-    g.drawLine (f.getX() - 3.f, zeroY, f.getRight() + 3.f, zeroY, 1.f);
+    // 3. 0 dB MARKERS (One line inside each channel bar)
+    const float zeroY = f.getBottom() - f.getHeight() * (0.f - minDb) / dbRange;
+    g.setColour (pluginStyle::kDim.withAlpha (0.5f));
+    for (int c = 0; c < 2; ++c)
+    {
+        const auto barX = f.getX() + 1.f + 8.f * (float) c;
+        g.drawLine (barX + 0.5f, zeroY, barX + 5.5f, zeroY, 1.f);
+    }
 }
 
 void PluginContent::paint (juce::Graphics& g)
