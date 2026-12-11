@@ -27,7 +27,6 @@ private:
     // -------------------------------------------------------------------------
     // Rendering & Layout Geometry Helpers
     // -------------------------------------------------------------------------
-    juce::Image logoImage;                                        // icon.png (BinaryData), drawn in upper left
     float inLin[2] { 0.f, 0.f }, outLin[2] { 0.f, 0.f };          // Smoothed peak meter levels
 
     static juce::Rectangle<int> clipRect (bool out) { return { out ? 634 : 50, 106, 16, 12 }; } // Latched clip box above each meter

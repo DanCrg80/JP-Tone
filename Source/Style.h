@@ -177,7 +177,7 @@ namespace pluginStyle
                                 ? b.findColour (juce::ToggleButton::tickColourId) : kAccent;
             roundBox (g, r, r.getHeight() * 0.5f, hover ? kCardHi : kCard, on ? onColour : kLine, on ? 1.5f : 1.f);
             g.setColour (on ? onColour : kDim);
-            g.setFont (juce::Font (juce::FontOptions (11.f, juce::Font::bold)));
+            g.setFont (juce::Font (juce::FontOptions ("Avenir", "Light", 16.f)));
             g.drawText (b.getButtonText(), b.getLocalBounds(), juce::Justification::centred, false);
         }
 

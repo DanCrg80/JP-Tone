@@ -1,5 +1,4 @@
 #include "PluginEditor.h"
-#include "BinaryData.h"
 
 juce::Slider* PluginContent::addKnob (const char* id, const char* label, juce::Rectangle<int> b,
                                           const juce::String& suffix, int numDecimals)
@@ -149,23 +148,27 @@ static void meter (juce::Graphics& g, juce::Rectangle<int> r, const float* lin, 
             g.fillRoundedRectangle (s.getX(), s.getBottom() - h, s.getWidth(), h, 2.f);
         }
     }
+
+    // 3. 0 dB MARKER (Horizontal line across both stripes)
+    const float zeroY = f.getY() + f.getHeight() * (1.f - 60.f / 66.f);
+    g.setColour (pluginStyle::kText.withAlpha (0.85f));
+    g.drawLine (f.getX() - 3.f, zeroY, f.getRight() + 3.f, zeroY, 1.f);
 }
 
 void PluginContent::paint (juce::Graphics& g)
 {
-    // 1. BACKGROUND & HEADER (Logo, Plugin Title, Divider Line)
+    // 1. BACKGROUND & HEADER (Plugin Title, Divider Line)
     g.fillAll (pluginStyle::kBg);
-    if (! logoImage.isValid())
-        logoImage = juce::ImageFileFormat::loadFrom (BinaryData::icon_png, (size_t) BinaryData::icon_pngSize);   // owned by the editor
-    g.drawImage (logoImage, juce::Rectangle<float> (14.f, 8.f, 40.f, 40.f), juce::RectanglePlacement::centred);
 
     g.setColour (pluginStyle::kText);
-    g.setFont (juce::Font (juce::FontOptions (18.f)));
-    g.drawText (JucePlugin_Name, 64, 11, 160, 22, juce::Justification::centredLeft, false); // Plugin Name
+    g.setFont (juce::Font (juce::FontOptions ("Avenir", "Black", 30.0f)));
+    g.drawText (juce::String ("JP"), 14, 11, 160, 22, juce::Justification::centredLeft, false); // JP
+    g.setFont (juce::Font (juce::FontOptions ("Avenir", "Black", 33.0f)));
+    g.drawText (juce::String ("tone"), 40, 10, 160, 22, juce::Justification::centredLeft, false); // tone
 
     g.setColour (pluginStyle::kDim);
-    g.setFont (juce::Font (juce::FontOptions (12.5f)));
-    g.drawText (juce::String (JucePlugin_Manufacturer), 64, 29, 160, 18, juce::Justification::centredLeft, false); // Plugin Manufacturer
+    g.setFont (juce::Font (juce::FontOptions ("Avenir", "Light", 16.0f)));
+    g.drawText (juce::String ("daniel craighead"), 14, 29, 160, 18, juce::Justification::centredLeft, false); // Plugin Manufacturer
 
     g.setColour (pluginStyle::kLine);
     g.fillRect (0, 56, getWidth(), 1);
@@ -175,16 +178,14 @@ void PluginContent::paint (juce::Graphics& g)
     pluginStyle::card (g, { 596, 64, 92, 396 }, "");
 
     g.setColour (pluginStyle::kText);
-    g.setFont (juce::Font (juce::FontOptions (13.f)));
+    g.setFont (juce::Font (juce::FontOptions ("Avenir", "Light", 13.f)));
     g.drawText ("INPUT", 12, 72, 92, 20, juce::Justification::centred, false);
     g.drawText ("OUTPUT", 596, 72, 92, 20, juce::Justification::centred, false);
 
     // 3. FOOTER & HOVER/DRAG VALUE READOUT
     g.setColour (pluginStyle::kDim);
-    g.setFont (juce::Font (juce::FontOptions (11.5f)));
-    const auto footerText = juce::String (JucePlugin_Manufacturer) + " - "
-                          + juce::String (JucePlugin_Name) + " v"
-                          + juce::String (JucePlugin_VersionString);
+    g.setFont (juce::Font (juce::FontOptions ("Avenir", "Light", 11.5f)));
+    const auto footerText = "v" + juce::String (JucePlugin_VersionString);
     g.drawText (footerText, 388, 462, 300, 20, juce::Justification::centredRight, false);
     paintReadout (g);
 
@@ -231,7 +232,7 @@ void PluginContent::paintReadout (juce::Graphics& g)
     if (name.isEmpty())
         return;
 
-    const juce::Font f (juce::FontOptions (11.5f));
+    const juce::Font f (juce::FontOptions ("Avenir", "Light", 11.5f));
     g.setFont (f);
     g.setColour (pluginStyle::kDim);
     g.drawText (name, 24, 462, 300, 20, juce::Justification::centredLeft, false);
@@ -242,7 +243,7 @@ void PluginContent::paintReadout (juce::Graphics& g)
     const int valueX = 24 + 8 + (int) std::ceil (nameGlyphs.getBoundingBox (0, -1, true).getWidth());
 
     g.setColour (pluginStyle::kText);
-    g.setFont (juce::Font (juce::FontOptions (11.5f, juce::Font::bold)));
+    g.setFont (juce::Font (juce::FontOptions ("Avenir", "Bold", 11.5f)));
     g.drawText (value, valueX, 462, 300, 20, juce::Justification::centredLeft, false);
 }
 
