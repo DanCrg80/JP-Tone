@@ -204,6 +204,38 @@ PluginEditorFX::PluginEditorFX (PluginProcessor& p) : processor (p)
     startTimerHz (30);
 }
 
+bool PluginEditorFX::getHoverReadout (const juce::Component* hovered, juce::String& name, juce::String& value)
+{
+    const auto under = [hovered] (const juce::Component& component)
+    {
+        return hovered == &component || component.isParentOf (hovered);
+    };
+
+    const auto knobReadout = [&] (juce::Slider& slider, const juce::Label& valueLabel,
+                                  const juce::Label& titleLabel)
+    {
+        if (! (under (slider) || under (valueLabel) || under (titleLabel)))
+            return false;
+
+        name = titleLabel.getText();
+        value = slider.getTextFromValue (slider.getValue());
+        return true;
+    };
+
+    if (knobReadout (bassSlider, bassValue, bassLabel)
+        || knobReadout (trebleSlider, trebleValue, trebleLabel))
+        return true;
+
+    if (under (autoGainSwitch) || under (autoGainLabel))
+    {
+        name = autoGainLabel.getText();
+        value = autoGainSwitch.getToggleState() ? "on" : "off";
+        return true;
+    }
+
+    return false;
+}
+
 void PluginEditorFX::paint (juce::Graphics& g)
 {
     auto area = getLocalBounds();

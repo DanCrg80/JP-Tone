@@ -224,7 +224,7 @@ void PluginContent::paintReadout (juce::Graphics& g)
         // 1a. Knobs & Value Labels
         for (int i = 0; i < knobs.size() && i < valueLabels.size(); ++i)
         {
-            if (under (*knobs[i]) || under (*valueLabels[i]))
+            if (under (*knobs[i]) || under (*valueLabels[i]) || under (*labels[i]))
             {
                 name = labels[i]->getText();
                 value = knobs[i]->getTextFromValue (knobs[i]->getValue());
@@ -235,6 +235,7 @@ void PluginContent::paintReadout (juce::Graphics& g)
         // 1b. Header Buttons & Preset Bar
         if (under (bypassBtn))       { name = "Bypass";   value = bypassBtn.getToggleState() ? "on" : "off"; }
         else if (under (presetBar))  { name = "Preset";   value = proc.presetName; }
+        else                         { fxContent.getHoverReadout (c, name, value); }
     }
 
     // 2. FOOTER READOUT RENDERING (Parameter Name + Bold Value)

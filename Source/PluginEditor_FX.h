@@ -11,6 +11,7 @@ public:
     explicit PluginEditorFX (PluginProcessor&);
     void paint (juce::Graphics&) override;
     void resized() override;
+    bool getHoverReadout (const juce::Component*, juce::String& name, juce::String& value);
 
 private:
     using SA = juce::AudioProcessorValueTreeState::SliderAttachment;
