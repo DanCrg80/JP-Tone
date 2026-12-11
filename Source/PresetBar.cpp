@@ -421,7 +421,11 @@ void PresetBar::showPresetMenu()
     // =========================================================================
     // 2. SHOW MENU ASYNCHRONOUSLY & APPLY SELECTED PRESET
     // =========================================================================
-    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this),
+    const auto selectorArea = cell (1).getSmallestIntegerContainer();
+    const auto selectorBounds = localAreaToGlobal (selectorArea);
+    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this)
+                                                  .withTargetScreenArea (selectorBounds)
+                                                  .withMinimumWidth (selectorArea.getWidth()),
                         [safe = juce::Component::SafePointer<PresetBar> (this)] (int id)
                         {
                             if (safe == nullptr || id <= 0)
@@ -434,7 +438,7 @@ void PresetBar::showPresetMenu()
                         });
 }
 
-// Opens the full preset management menu (Load, Save As, Refresh, Factory >, User >) anchored to the PresetBar
+// Opens the full preset management menu anchored to the menu button
 void PresetBar::showMainMenu()
 {
     presetFolder.createDirectory();   // Ensure preset directory exists before opening file browsers
@@ -466,7 +470,9 @@ void PresetBar::showMainMenu()
     // =========================================================================
     // 2. SHOW MENU ASYNCHRONOUSLY & DISPATCH SELECTED ACTION
     // =========================================================================
-    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this),
+    const auto menuButtonBounds = localAreaToGlobal (cell (3).getSmallestIntegerContainer());
+    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (this)
+                                                  .withTargetScreenArea (menuButtonBounds),
                         [safe = juce::Component::SafePointer<PresetBar> (this)] (int id)
                         {
                             if (safe == nullptr || id <= 0)
