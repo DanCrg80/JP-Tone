@@ -1,5 +1,10 @@
 #include "PluginEditor.h"
 
+namespace
+{
+    juce::Font footerFont() { return juce::Font (juce::FontOptions ("Avenir", "Light", 16.0f)); }
+}
+
 juce::Slider* PluginContent::addKnob (const char* id, const char* label, juce::Rectangle<int> b,
                                           const juce::String& suffix, int numDecimals)
 {
@@ -57,12 +62,12 @@ juce::Slider* PluginContent::addKnob (const char* id, const char* label, juce::R
 
     addAndMakeVisible (vl);
 
-    // 3. PARAMETER TITLE LABEL (Centred 16 px strip below the value readout)
+    // 3. PARAMETER TITLE LABEL
     auto* l = labels.add (new juce::Label ({}, label));
     l->setComponentID ("knob-label");
     l->setFont (pluginStyle::LookAndFeel::knobFont());
     l->setJustificationType (juce::Justification::centred);
-    l->setBounds (b.getX() - 10, b.getY() - 20, b.getWidth() + 20, 16);
+    l->setBounds (b.getX() - 10, b.getY() - 21, b.getWidth() + 20, 18);
     addAndMakeVisible (l);
 
     return s;
@@ -193,7 +198,7 @@ void PluginContent::paint (juce::Graphics& g)
 
     // 3. FOOTER & HOVER/DRAG VALUE READOUT
     g.setColour (pluginStyle::kDim);
-    g.setFont (juce::Font (juce::FontOptions ("Avenir", "Light", 16.0f)));
+    g.setFont (footerFont());
     const auto footerText = "v" + juce::String (JucePlugin_VersionString);
     g.drawText (footerText, 388, 462, 300, 20, juce::Justification::centredRight, false);
     paintReadout (g);
@@ -238,11 +243,11 @@ void PluginContent::paintReadout (juce::Graphics& g)
         else                         { fxContent.getHoverReadout (c, name, value); }
     }
 
-    // 2. FOOTER READOUT RENDERING (Parameter Name + Bold Value)
+    // 2. FOOTER READOUT RENDERING
     if (name.isEmpty())
         return;
 
-    const juce::Font f (juce::FontOptions ("Avenir", "Light", 11.5f));
+    const auto f = footerFont();
     g.setFont (f);
     g.setColour (pluginStyle::kDim);
     g.drawText (name, 24, 462, 300, 20, juce::Justification::centredLeft, false);
@@ -253,7 +258,6 @@ void PluginContent::paintReadout (juce::Graphics& g)
     const int valueX = 24 + 8 + (int) std::ceil (nameGlyphs.getBoundingBox (0, -1, true).getWidth());
 
     g.setColour (pluginStyle::kText);
-    g.setFont (juce::Font (juce::FontOptions ("Avenir", "Bold", 11.5f)));
     g.drawText (value, valueX, 462, 300, 20, juce::Justification::centredLeft, false);
 }
 

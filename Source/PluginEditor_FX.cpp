@@ -155,14 +155,15 @@ void PluginEditorFX::SwitchToggle::paintButton (juce::Graphics& g, bool, bool)
     const auto r = getLocalBounds().toFloat();
     const auto track = juce::Rectangle<float> (34.0f, 16.0f).withCentre (r.getCentre());
     const auto thumbD = track.getHeight() - 4.0f;
+    const auto textArea = r.withSizeKeepingCentre (r.getWidth(), 16.0f);
 
     g.setFont (pluginStyle::LookAndFeel::knobFont());
     g.setColour (on ? pluginStyle::kDim : pluginStyle::kText);
-    g.drawText ("Off", r.withRight (track.getX() - 6.0f).toNearestInt(),
-                juce::Justification::centredRight, false);
+    g.drawFittedText ("Off", textArea.withRight (track.getX() - 6.0f).toNearestInt(),
+                      juce::Justification::centredRight, 1);
     g.setColour (on ? pluginStyle::kText : pluginStyle::kDim);
-    g.drawText ("On", r.withLeft (track.getRight() + 6.0f).toNearestInt(),
-                juce::Justification::centredLeft, false);
+    g.drawFittedText ("On", textArea.withLeft (track.getRight() + 6.0f).toNearestInt(),
+                      juce::Justification::centredLeft, 1);
 
     g.setColour (on ? pluginStyle::kAccent : pluginStyle::kLine);
     g.fillRoundedRectangle (track, track.getHeight() * 0.5f);
@@ -272,13 +273,13 @@ void PluginEditorFX::resized()
         toneArea.getX() + trebleX, knobY, knobWidth, knobHeight);
 
     const auto autoGainCentreX = (bassBounds.getCentreX() + trebleBounds.getCentreX()) / 2;
-    autoGainLabel.setBounds (autoGainCentreX - 50, bassBounds.getY() + 10, 100, 16);
+    autoGainLabel.setBounds (autoGainCentreX - 50, bassBounds.getY() + 9, 100, 18);
     autoGainSwitch.setBounds (autoGainCentreX - 50, bassBounds.getY() + 28, 100, 26);
 
     bassSlider.setBounds (bassBounds.withTrimmedBottom (18));
     bassValue.setBounds (bassBounds.getX(), bassBounds.getBottom() - 18, bassBounds.getWidth(), 18);
-    bassLabel.setBounds (bassBounds.getX() - 10, bassBounds.getY() - 20, bassBounds.getWidth() + 20, 16);
+    bassLabel.setBounds (bassBounds.getX() - 10, bassBounds.getY() - 21, bassBounds.getWidth() + 20, 18);
     trebleSlider.setBounds (trebleBounds.withTrimmedBottom (18));
     trebleValue.setBounds (trebleBounds.getX(), trebleBounds.getBottom() - 18, trebleBounds.getWidth(), 18);
-    trebleLabel.setBounds (trebleBounds.getX() - 10, trebleBounds.getY() - 20, trebleBounds.getWidth() + 20, 16);
+    trebleLabel.setBounds (trebleBounds.getX() - 10, trebleBounds.getY() - 21, trebleBounds.getWidth() + 20, 18);
 }
