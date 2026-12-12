@@ -52,7 +52,7 @@ private:
     PluginEditorFX fxContent;
 
     PresetBar presetBar { proc.apvts, proc.presetName, proc.presetFile, proc.presetFolder,
-                          makeFactoryPresets(), { "bypass", "inGain", "outGain", "autoGain" },
+                          makeFactoryPresets(), { "bypass", "inGain", "outGain" },
                           { pluginStyle::kCard, pluginStyle::kCardHi, pluginStyle::kLine,
                             pluginStyle::kText, pluginStyle::kDim } };
 };

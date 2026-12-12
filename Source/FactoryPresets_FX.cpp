@@ -3,10 +3,8 @@
 std::vector<PresetBar::Factory> makeFactoryPresets()
 {
     return {
-        { "Init", "", { { "hpCutoff", 20.0 }, { "lpCutoff", 20000.0 } } },
-        { "Dark Filter 1", "Dark", { { "hpCutoff", 20.0 }, { "lpCutoff", 10000.0 } } },
-        { "Dark Filter 2", "Dark", { { "hpCutoff", 20.0 }, { "lpCutoff", 5000.0 } } },
-        { "Bright Filter 1", "Bright", { { "hpCutoff", 500.0 }, { "lpCutoff", 20000.0 } } },
-        { "Bright Filter 2", "Bright", { { "hpCutoff", 1000.0 }, { "lpCutoff", 20000.0 } } },
+        { "Init", "", { { "bass", 0.0 }, { "treble", 0.0 }, { "autoGain", 0.0 } } },
+        { "Epic", "", { { "bass", 28.0 }, { "treble", 23.0 }, { "autoGain", 0.0 } } },
+        { "Calm", "", { { "bass", 20.0 }, { "treble", -30.0 }, { "autoGain", 0.0 } } },
     };
 }
