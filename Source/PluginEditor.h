@@ -48,6 +48,7 @@ private:
 
     juce::ToggleButton bypassBtn { "Bypass" };
     std::unique_ptr<BA> bypAtt;
+    juce::ToggleButton clipBtn { "Clip" };
 
     PluginEditorFX fxContent;
 

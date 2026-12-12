@@ -91,6 +91,21 @@ PluginContent::PluginContent (PluginProcessor& p) : proc (p), fxContent (p)
     bypassBtn.setBounds (618, 14, 70, 28);   // Top-right corner
     bypAtt = std::make_unique<BA> (proc.apvts, "bypass", bypassBtn);
 
+    // Momentary clip reset button; its lit state reflects either clip latch.
+    clipBtn.setClickingTogglesState (false);
+    clipBtn.setColour (juce::ToggleButton::tickColourId, pluginStyle::kMeterHot);
+    clipBtn.setBounds (538, 14, 70, 28);
+    clipBtn.onClick = [this]
+    {
+        proc.inClipped.store (false);
+        proc.outClipped.store (false);
+        inLin[0] = inLin[1] = 0.f;
+        outLin[0] = outLin[1] = 0.f;
+        clipBtn.setToggleState (false, juce::dontSendNotification);
+        repaint();
+    };
+    addAndMakeVisible (clipBtn);
+
     // 3. TOP PRESET BAR
     presetBar.setBounds ((getWidth() - 350) / 2, 14, 350, 28);  // < [ name v ] > [=]
     addAndMakeVisible (presetBar);
@@ -114,6 +129,10 @@ void PluginContent::timerCallback()
                 valueLabels[i]->setText (t, juce::dontSendNotification);
         }
     }
+
+    const bool clipping = proc.inClipped.load() || proc.outClipped.load();
+    if (clipBtn.getToggleState() != clipping)
+        clipBtn.setToggleState (clipping, juce::dontSendNotification);
 
     // 2. REAL-TIME METER REPAINT
     repaint();
@@ -251,8 +270,9 @@ void PluginContent::paintReadout (juce::Graphics& g)
         }
 
         // 1b. Header Buttons & Preset Bar
-        if (under (bypassBtn))       { name = "Bypass";   value = bypassBtn.getToggleState() ? "on" : "off"; }
-        else if (under (presetBar))  { name = "Preset";   value = proc.presetName; }
+        if (under (bypassBtn))       { name = "Bypass"; value = bypassBtn.getToggleState() ? "on" : "off"; }
+        else if (under (clipBtn))    { name = "Clip";   value = clipBtn.getToggleState() ? "active" : "clear"; }
+        else if (under (presetBar))  { name = "Preset"; value = proc.presetName; }
         else                         { fxContent.getHoverReadout (c, name, value); }
     }
 
