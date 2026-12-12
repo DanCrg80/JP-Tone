@@ -48,6 +48,8 @@ namespace
         constexpr float minDb = -24.0f;
         constexpr float maxDb = 24.0f;
         constexpr float tickStep = 6.0f;
+        const auto bassColour = pluginStyle::C (120, 220, 120);
+        const auto trebleColour = pluginStyle::C (111, 157, 255);
 
         struct FrequencyTick { float frequency; const char* label; };
         constexpr FrequencyTick frequencyTicks[] {
@@ -70,15 +72,19 @@ namespace
         sampleRate = sampleRate > 0.0 ? sampleRate : 44100.0;
         const auto coefficients = ToneProcessor::getResponseCoefficients (trebleMidi, bassMidi, sampleRate);
 
-        std::array<float, numPoints> responseDb {};
+        std::array<float, numPoints> responseDb {}, bassResponseDb {}, trebleResponseDb {};
 
         for (int i = 0; i < numPoints; ++i)
         {
             const auto proportion = (float) i / (float) (numPoints - 1);
             const auto frequency = proportionToFrequency (proportion);
-            const auto magnitude = coefficients.treble->getMagnitudeForFrequency (frequency, sampleRate)
-                                 * coefficients.bass->getMagnitudeForFrequency (frequency, sampleRate);
-            responseDb[(size_t) i] = juce::Decibels::gainToDecibels ((float) magnitude, dbFloor);
+            const auto trebleMagnitude = coefficients.treble->getMagnitudeForFrequency (frequency, sampleRate);
+            const auto bassMagnitude = coefficients.bass->getMagnitudeForFrequency (frequency, sampleRate);
+            const auto index = (size_t) i;
+            bassResponseDb[index] = juce::Decibels::gainToDecibels ((float) bassMagnitude, dbFloor);
+            trebleResponseDb[index] = juce::Decibels::gainToDecibels ((float) trebleMagnitude, dbFloor);
+            responseDb[index] = juce::Decibels::gainToDecibels (
+                (float) (trebleMagnitude * bassMagnitude), dbFloor);
         }
 
         auto chartArea = scopeArea.toFloat().withTrimmedTop (30.0f).reduced (12.0f, 4.0f);
@@ -119,32 +125,59 @@ namespace
                         juce::Justification::centred, false);
         }
 
-        juce::Path responsePath;
-        juce::Path responseFill;
         const auto zeroY = dbToY (0.0f);
-        for (int i = 0; i < numPoints; ++i)
+        const auto makeResponsePath = [&] (const auto& values, bool fillToZero)
         {
-            const auto x = plot.getX() + (float) i / (float) (numPoints - 1) * plot.getWidth();
-            const auto y = dbToY (juce::jlimit (minDb, maxDb, responseDb[(size_t) i]));
-            if (i == 0)
+            juce::Path path;
+            for (int i = 0; i < numPoints; ++i)
             {
-                responsePath.startNewSubPath (x, y);
-                responseFill.startNewSubPath (x, zeroY);
-                responseFill.lineTo (x, y);
+                const auto x = plot.getX() + (float) i / (float) (numPoints - 1) * plot.getWidth();
+                const auto y = dbToY (juce::jlimit (minDb, maxDb, values[(size_t) i]));
+                if (i == 0)
+                {
+                    if (fillToZero)
+                    {
+                        path.startNewSubPath (x, zeroY);
+                        path.lineTo (x, y);
+                    }
+                    else
+                    {
+                        path.startNewSubPath (x, y);
+                    }
+                }
+                else
+                {
+                    path.lineTo (x, y);
+                }
             }
-            else
+            if (fillToZero)
             {
-                responsePath.lineTo (x, y);
-                responseFill.lineTo (x, y);
+                path.lineTo (plot.getRight(), zeroY);
+                path.closeSubPath();
             }
-        }
-        responseFill.lineTo (plot.getRight(), zeroY);
-        responseFill.closeSubPath();
+            return path;
+        };
 
+        const auto responsePath = makeResponsePath (responseDb, false);
+        const auto bassPath = makeResponsePath (bassResponseDb, false);
+        const auto bassFill = makeResponsePath (bassResponseDb, true);
+        const auto treblePath = makeResponsePath (trebleResponseDb, false);
+        const auto trebleFill = makeResponsePath (trebleResponseDb, true);
+        const auto responseFill = makeResponsePath (responseDb, true);
         g.setColour (pluginStyle::kAccent.withAlpha (0.10f));
         g.fillPath (responseFill);
+        g.setColour (bassColour.withAlpha (0.16f));
+        g.fillPath (bassFill);
+        g.setColour (trebleColour.withAlpha (0.16f));
+        g.fillPath (trebleFill);
+        g.setColour (bassColour);
+        g.strokePath (bassPath, juce::PathStrokeType (1.2f, juce::PathStrokeType::curved,
+                                                      juce::PathStrokeType::rounded));
+        g.setColour (trebleColour);
+        g.strokePath (treblePath, juce::PathStrokeType (1.2f, juce::PathStrokeType::curved,
+                                                        juce::PathStrokeType::rounded));
         g.setColour (pluginStyle::kAccent);
-        g.strokePath (responsePath, juce::PathStrokeType (1.2f, juce::PathStrokeType::curved,
+        g.strokePath (responsePath, juce::PathStrokeType (1.5f, juce::PathStrokeType::curved,
                                                           juce::PathStrokeType::rounded));
     }
 }
