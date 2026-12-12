@@ -28,9 +28,9 @@ namespace pluginStyle
                             kMeter40 = C (49, 201, 183),
                             kMeter80 = C (242, 118, 17),
                             kMeter100 = C (145, 3, 15),
+                            kClipLedEdge = C (64, 0, 5),
                             kAmber  = C (245, 165, 36),
                             kMeterHot = C (255, 116, 124),
-                            kMeterClipBg = C (69, 37, 45),
                             kPlot   = C (12, 14, 19);
 
     // =============================================================================

@@ -138,8 +138,8 @@ void PluginContent::timerCallback()
     repaint();
 }
 
-// Draws a stereo peak meter (-60 dB to +18 dB) with a latched clip indicator box above it
-static void meter (juce::Graphics& g, juce::Rectangle<int> r, const float* lin, bool clip, juce::Rectangle<int> clipBox)
+// Draws a stereo peak meter (-60 dB to +18 dB) with a round latched clip indicator above it
+static void meter (juce::Graphics& g, juce::Rectangle<int> r, const float* lin, bool clip, juce::Rectangle<int> clipLed)
 {
     constexpr float minDb = -60.0f;
     constexpr float maxDb = PluginProcessor::maxInputOutputGainDb;
@@ -147,25 +147,30 @@ static void meter (juce::Graphics& g, juce::Rectangle<int> r, const float* lin, 
     const auto f = r.toFloat();
 
     // 1. CLIP INDICATOR LED
-    const auto led = clipBox.toFloat();
+    const auto led = clipLed.toFloat();
     if (clip)
     {
         const auto centre = led.getCentre();
-        juce::ColourGradient glow (pluginStyle::kMeterHot, centre,
-                                   pluginStyle::kMeterClipBg,
-                                   { centre.x, centre.y + led.getHeight() * 0.7f }, true);
+        juce::ColourGradient glow (pluginStyle::kMeter80, centre,
+                                   pluginStyle::kClipLedEdge,
+                                   { centre.x, centre.y + led.getWidth() * 0.5f }, true);
+        glow.addColour (0.15, pluginStyle::kMeter80);
+        glow.addColour (0.70, pluginStyle::kMeter100);
+        glow.addColour (0.80, pluginStyle::kClipLedEdge);
         g.setGradientFill (glow);
     }
     else
     {
         g.setColour (pluginStyle::kCardHi);
     }
-    g.fillRoundedRectangle (led, 3.f);
+    g.fillEllipse (led);
     g.setColour (pluginStyle::kCard);
-    g.drawRoundedRectangle (led, 3.f, 1.f);
+    g.drawEllipse (led, 1.f);
 
     // 2. STEREO LEVEL BARS (Left / Right vertical stripes with dB gradient)
     const float zeroY = f.getBottom() - f.getHeight() * (0.0f - minDb) / dbRange;
+    constexpr float channelWidth = 4.5f;  // sets each channel’s meter-strip thickness
+    constexpr float channelInset = 2.75f; // x-positions the strips within the 16 px meter area;
     juce::ColourGradient grad (pluginStyle::kMeter100, f.getX(), f.getY(),
                                pluginStyle::kMeter0, f.getX(), f.getBottom(), false);
     grad.addColour (0.2, pluginStyle::kMeter80);
@@ -174,9 +179,10 @@ static void meter (juce::Graphics& g, juce::Rectangle<int> r, const float* lin, 
     for (int c = 0; c < 2; ++c)
     {
         // Dark background track for channel 'c'
-        const juce::Rectangle<float> s (f.getX() + 1.f + 8.f * (float) c, f.getY(), 6.f, f.getHeight());
+        const juce::Rectangle<float> s (f.getX() + channelInset + 8.f * (float) c,
+                                        f.getY(), channelWidth, f.getHeight());
         g.setColour (pluginStyle::kPlot);
-        g.fillRoundedRectangle (s, 2.f);
+        g.fillRect (s);
 
         // Convert linear peak amplitude to normalized bar height (-60 .. +18 dB)
         const float db = 20.f * std::log10 (juce::jmax (lin[c], 1.0e-6f));
@@ -186,7 +192,7 @@ static void meter (juce::Graphics& g, juce::Rectangle<int> r, const float* lin, 
         if (h > 0.5f)
         {
             g.setGradientFill (grad);
-            g.fillRoundedRectangle (s.getX(), s.getBottom() - h, s.getWidth(), h, 2.f);
+            g.fillRect (s.getX(), s.getBottom() - h, s.getWidth(), h);
         }
     }
 
@@ -194,8 +200,8 @@ static void meter (juce::Graphics& g, juce::Rectangle<int> r, const float* lin, 
     g.setColour (pluginStyle::kDim.withAlpha (0.5f));
     for (int c = 0; c < 2; ++c)
     {
-        const auto barX = f.getX() + 1.f + 8.f * (float) c;
-        g.drawLine (barX + 0.5f, zeroY, barX + 5.5f, zeroY, 1.f);
+        const auto barX = f.getX() + channelInset + 8.f * (float) c;
+        g.drawLine (barX, zeroY, barX + channelWidth, zeroY, 1.f);
     }
 }
 
@@ -241,8 +247,8 @@ void PluginContent::paint (juce::Graphics& g)
         inLin[c]  = juce::jmax (proc.inPeak[c].exchange (0.f),  inLin[c]  * 0.86f);
         outLin[c] = juce::jmax (proc.outPeak[c].exchange (0.f), outLin[c] * 0.86f);
     }
-    meter (g, { 50, 134, 16, 216 }, inLin, proc.inClipped.load(), clipRect (false));
-    meter (g, { 634, 134, 16, 216 }, outLin, proc.outClipped.load(), clipRect (true));
+    meter (g, { 50, 134, 16, 216 }, inLin, proc.inClipped.load(), clipLedBounds (false));
+    meter (g, { 634, 134, 16, 216 }, outLin, proc.outClipped.load(), clipLedBounds (true));
     proc.inLevel.store (0.f);
     proc.outLevel.store (0.f);
 }
@@ -292,23 +298,4 @@ void PluginContent::paintReadout (juce::Graphics& g)
 
     g.setColour (pluginStyle::kText);
     g.drawText (value, valueX, 462, 300, 20, juce::Justification::centredLeft, false);
-}
-
-void PluginContent::mouseDown (const juce::MouseEvent& e)
-{
-    // 1. CLIP INDICATORS (Click to reset latched clip state & meter hold)
-    if (clipRect (false).expanded (2).contains (e.getPosition()))
-    {
-        proc.inClipped.store (false);
-        inLin[0] = inLin[1] = 0.f;
-        repaint();
-        return;
-    }
-    if (clipRect (true).expanded (2).contains (e.getPosition()))
-    {
-        proc.outClipped.store (false);
-        outLin[0] = outLin[1] = 0.f;
-        repaint();
-        return;
-    }
 }

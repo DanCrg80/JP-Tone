@@ -16,7 +16,6 @@ public:
 
     void paint (juce::Graphics&) override;
     void resized() override;
-    void mouseDown (const juce::MouseEvent&) override;            // Handles Clip LED resets
 
 private:
     using SA = juce::AudioProcessorValueTreeState::SliderAttachment;
@@ -29,7 +28,7 @@ private:
     // -------------------------------------------------------------------------
     float inLin[2] { 0.f, 0.f }, outLin[2] { 0.f, 0.f };          // Smoothed peak meter levels
 
-    static juce::Rectangle<int> clipRect (bool out) { return { out ? 634 : 50, 106, 16, 12 }; } // Latched clip box above each meter
+    static juce::Rectangle<int> clipLedBounds (bool out) { return { out ? 636 : 52, 106, 12, 12 }; }
     void paintReadout (juce::Graphics&);                                                        // Footer hover parameter readout
 
     juce::Slider* addKnob (const char* id, const char* label, juce::Rectangle<int> b,
