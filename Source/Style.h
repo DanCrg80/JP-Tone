@@ -25,17 +25,6 @@ namespace pluginStyle
                             kAmber  = C (245, 165, 36),
                             kPlot   = C (12, 14, 19);
 
-    // Pattern sequencer bars (distinct contrast between standard steps and accented beat starts)
-    inline const juce::Colour kBarBg       = C (22, 25, 33),
-                            kBarBgBeat   = C (45, 51, 68),
-                            kBarFill     = C (26, 118, 112),
-                            kBarFillBeat = C (62, 214, 200),
-                            kBarPlay     = C (170, 110, 24),
-                            kBarPlayBeat = C (245, 165, 36);
-
-    // Decay & contour envelope preview curve drawn over the step bars
-    inline const juce::Colour kDecayLine   = C (214, 178, 92);
-
     // =============================================================================
     // 2. PRIMITIVE DRAWING HELPERS (Rounded containers & titled section cards)
     // =============================================================================
