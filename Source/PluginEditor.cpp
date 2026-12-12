@@ -188,6 +188,8 @@ void PluginContent::paint (juce::Graphics& g)
     g.fillRect (0, 56, getWidth(), 1);
 
     // 2. LAYOUT CARDS & LABELS (Center FX Panel + INPUT/OUTPUT Sidebars)
+    //pluginStyle::card (g, { 12, 64, 92, 396 }, "");
+    //pluginStyle::card (g, { 596, 64, 92, 396 }, "");
     pluginStyle::card (g, { 12, 64, 92, 396 }, "");
     pluginStyle::card (g, { 596, 64, 92, 396 }, "");
 

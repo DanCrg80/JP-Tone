@@ -6,6 +6,9 @@
 
 namespace
 {
+    constexpr int gap = 6;
+    constexpr int toneHeight = 132;
+
     void configureKnobValueLabel (juce::Label& valueLabel, juce::Slider& slider)
     {
         valueLabel.setComponentID ("value");
@@ -273,23 +276,26 @@ bool PluginEditorFX::getHoverReadout (const juce::Component* hovered, juce::Stri
 void PluginEditorFX::paint (juce::Graphics& g)
 {
     auto area = getLocalBounds();
-    constexpr int gap = 8;
-    constexpr int toneHeight = 112;
     const int graphHeight = area.getHeight() - toneHeight - gap;
 
     const auto graphArea = area.removeFromTop (graphHeight);
-    pluginStyle::card (g, graphArea, "GRAPH");
+    pluginStyle::card (g, graphArea, "");
     drawEqResponse (g, graphArea, (float) trebleSlider.getValue(),
                     (float) bassSlider.getValue(), processor.getSampleRate());
     area.removeFromTop (gap);
-    pluginStyle::card (g, area, "TONE");
+    pluginStyle::card (g, area, "");
+
+    g.setColour (pluginStyle::kText);
+    g.setFont (juce::Font (juce::FontOptions ("Avenir", "Light", 18.0f)));
+    g.drawText ("GRAPH", graphArea.getX(), graphArea.getY() + 8, graphArea.getWidth(), 20,
+                juce::Justification::centred, false);
+    g.drawText ("TONE", area.getX(), area.getY() + 8, area.getWidth(), 20,
+                juce::Justification::centred, false);
 }
 
 void PluginEditorFX::resized()
 {
     auto area = getLocalBounds();
-    constexpr int gap = 8;
-    constexpr int toneHeight = 112;
     const int graphHeight = area.getHeight() - toneHeight - gap;
     area.removeFromTop (graphHeight + gap);
     const auto toneArea = area;
