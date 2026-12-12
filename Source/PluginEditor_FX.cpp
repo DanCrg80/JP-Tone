@@ -201,7 +201,7 @@ void PluginEditorFX::SwitchToggle::paintButton (juce::Graphics& g, bool, bool)
     g.drawFittedText ("On", textArea.withLeft (track.getRight() + 6.0f).toNearestInt(),
                       juce::Justification::centredLeft, 1);
 
-    g.setColour (on ? pluginStyle::kBassAccent : pluginStyle::kLine);
+    g.setColour (on ? pluginStyle::kDeepTeal : pluginStyle::kLine);
     g.fillRoundedRectangle (track, track.getHeight() * 0.5f);
     g.setColour (pluginStyle::kText);
     g.fillEllipse (on ? track.getRight() - 2.0f - thumbD : track.getX() + 2.0f,
