@@ -111,7 +111,7 @@ void PresetBar::paint (juce::Graphics& g)
         {
             // [ Preset Name v ] Narrower horizontal scale (80%) fits longer names cleanly
             g.setColour (colours.text);
-            g.setFont (juce::Font (juce::FontOptions ("Avenir", "Light", 16.0f * s)));
+            g.setFont (juce::Font (juce::FontOptions ("Avenir", "Light", 20.0f * s)));
             g.drawText (presetName, r.withTrimmedLeft (12.0f * s).withTrimmedRight (28.0f * s),
                         juce::Justification::centredLeft, true);
 

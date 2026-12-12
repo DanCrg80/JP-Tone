@@ -97,8 +97,9 @@ namespace pluginStyle
         // Graph typography
         static juce::Font graphScaleFont() { return juce::Font (juce::FontOptions ("Avenir", "Light", 12.f)); }
 
-        juce::Font getComboBoxFont (juce::ComboBox&) override { return valueFont(); }
-        juce::Font getPopupMenuFont() override { return juce::Font (juce::FontOptions ("Avenir", "Light", 18.f)); }
+        // Preset Bar typography
+        juce::Font getComboBoxFont (juce::ComboBox&) override { return juce::Font (juce::FontOptions ("Avenir", "Light", 20.f)); }
+        juce::Font getPopupMenuFont() override { return juce::Font (juce::FontOptions ("Avenir", "Light", 20.f)); }
 
         void drawPopupMenuItem (juce::Graphics& g, const juce::Rectangle<int>& area,
                                 bool isSeparator, bool isActive, bool isHighlighted, bool isTicked, bool hasSubMenu,
