@@ -215,7 +215,7 @@ namespace pluginStyle
             juce::Path track;
             track.addCentredArc (cx, cy, rad, rad, 0.f, a0, a1, true);
             g.setColour (kTrack);
-            g.strokePath (track, juce::PathStrokeType (4.f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+            g.strokePath (track, juce::PathStrokeType (4.f, juce::PathStrokeType::curved, juce::PathStrokeType::butt));
 
             // Active teal value arc
             if (pos > 0.004f)
@@ -223,7 +223,7 @@ namespace pluginStyle
                 juce::Path val;
                 val.addCentredArc (cx, cy, rad, rad, 0.f, a0, ang, true);
                 g.setColour (hot ? kAccent.brighter (0.25f) : kAccent);
-                g.strokePath (val, juce::PathStrokeType (4.f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+                g.strokePath (val, juce::PathStrokeType (4.f, juce::PathStrokeType::curved, juce::PathStrokeType::butt));
             }
 
             // Inner knob cap & indicator pointer line
@@ -234,8 +234,11 @@ namespace pluginStyle
             g.drawEllipse (cx - ir, cy - ir, 2 * ir, 2 * ir, 1.f);
 
             g.setColour (kText);
-            g.drawLine (cx + std::sin (ang) * ir * 0.35f, cy - std::cos (ang) * ir * 0.35f,
-                        cx + std::sin (ang) * ir * 0.9f,  cy - std::cos (ang) * ir * 0.9f, 2.5f);
+            juce::Path pointer;
+            pointer.startNewSubPath (cx + std::sin (ang) * ir * 0.35f, cy - std::cos (ang) * ir * 0.35f);
+            pointer.lineTo (cx + std::sin (ang) * ir * 0.9f, cy - std::cos (ang) * ir * 0.9f);
+            g.strokePath (pointer, juce::PathStrokeType (2.5f, juce::PathStrokeType::curved,
+                                                         juce::PathStrokeType::butt));
         }
 
         // -------------------------------------------------------------------------
