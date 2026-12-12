@@ -197,11 +197,11 @@ static void meter (juce::Graphics& g, juce::Rectangle<int> r, const float* lin, 
     }
 
     // 3. 0 dB MARKERS (One line inside each channel bar)
-    g.setColour (pluginStyle::kDim.withAlpha (0.5f));
+    g.setColour (pluginStyle::kCard);
     for (int c = 0; c < 2; ++c)
     {
         const auto barX = f.getX() + channelInset + 8.f * (float) c;
-        g.drawLine (barX, zeroY, barX + channelWidth, zeroY, 1.f);
+        g.drawLine (barX, zeroY, barX + channelWidth, zeroY, 2.f);
     }
 }
 
