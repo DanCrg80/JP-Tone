@@ -51,7 +51,7 @@ namespace
         constexpr float minDb = -24.0f;
         constexpr float maxDb = 24.0f;
         constexpr float tickStep = 6.0f;
-        const auto bassColour = pluginStyle::C (170, 120, 255);
+        const auto bassColour = pluginStyle::kBassAccent;
         const auto trebleColour = pluginStyle::C (111, 157, 255);
 
         struct FrequencyTick { float frequency; const char* label; };
@@ -201,7 +201,7 @@ void PluginEditorFX::SwitchToggle::paintButton (juce::Graphics& g, bool, bool)
     g.drawFittedText ("On", textArea.withLeft (track.getRight() + 6.0f).toNearestInt(),
                       juce::Justification::centredLeft, 1);
 
-    g.setColour (on ? pluginStyle::kAccent : pluginStyle::kLine);
+    g.setColour (on ? pluginStyle::kBassAccent : pluginStyle::kLine);
     g.fillRoundedRectangle (track, track.getHeight() * 0.5f);
     g.setColour (pluginStyle::kText);
     g.fillEllipse (on ? track.getRight() - 2.0f - thumbD : track.getX() + 2.0f,

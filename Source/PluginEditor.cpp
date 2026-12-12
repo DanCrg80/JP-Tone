@@ -147,11 +147,10 @@ static void meter (juce::Graphics& g, juce::Rectangle<int> r, const float* lin, 
 
     // 2. STEREO LEVEL BARS (Left / Right vertical stripes with dB gradient)
     const float zeroY = f.getBottom() - f.getHeight() * (0.0f - minDb) / dbRange;
-    juce::ColourGradient grad (juce::Colour (230, 60, 60), f.getX(), f.getY(),
-                               pluginStyle::kMeterLow, f.getX(), f.getBottom(), false);
-    grad.addColour ((maxDb - 0.0f) / dbRange, juce::Colour (230, 60, 60));     //  0 dB
-    grad.addColour ((maxDb + 6.0f) / dbRange, juce::Colour (245, 200, 60));  // -6 dB
-    grad.addColour ((maxDb + 16.0f) / dbRange, juce::Colour (120, 220, 120)); // -16 dB
+    juce::ColourGradient grad (pluginStyle::kMeter100, f.getX(), f.getY(),
+                               pluginStyle::kMeter0, f.getX(), f.getBottom(), false);
+    grad.addColour (0.2, pluginStyle::kMeter80);
+    grad.addColour (0.6, pluginStyle::kMeter40);
 
     for (int c = 0; c < 2; ++c)
     {
