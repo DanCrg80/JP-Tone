@@ -39,7 +39,7 @@ juce::Slider* PluginContent::addKnob (const char* id, const char* label, juce::R
     vl->setColour (juce::TextEditor::focusedOutlineColourId, pluginStyle::kAccent);
     vl->setColour (juce::TextEditor::highlightColourId, pluginStyle::kAccent.withAlpha (0.45f));
     vl->setEditable (true, false);                         // Single click starts inline typing
-    vl->setBounds (b.getX(), b.getBottom() - 18, b.getWidth(), 18);
+    vl->setBounds (b.getX(), b.getBottom() - 22, b.getWidth(), 18);
     vl->setText (s->getTextFromValue (s->getValue()), juce::dontSendNotification);
 
     // Select all text immediately when clicking the label to edit

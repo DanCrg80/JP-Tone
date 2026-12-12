@@ -320,9 +320,9 @@ void PluginEditorFX::resized()
     autoGainSwitch.setBounds (autoGainCentreX - 50, autoGainSwitchY, 100, autoGainSwitchHeight);
 
     bassSlider.setBounds (bassBounds.withTrimmedBottom (18));
-    bassValue.setBounds (bassBounds.getX(), bassBounds.getBottom() - 18, bassBounds.getWidth(), 18);
+    bassValue.setBounds (bassBounds.getX(), bassBounds.getBottom() - 22, bassBounds.getWidth(), 18);
     bassLabel.setBounds (bassBounds.getX() - 10, bassBounds.getY() - 21, bassBounds.getWidth() + 20, 18);
     trebleSlider.setBounds (trebleBounds.withTrimmedBottom (18));
-    trebleValue.setBounds (trebleBounds.getX(), trebleBounds.getBottom() - 18, trebleBounds.getWidth(), 18);
+    trebleValue.setBounds (trebleBounds.getX(), trebleBounds.getBottom() - 22, trebleBounds.getWidth(), 18);
     trebleLabel.setBounds (trebleBounds.getX() - 10, trebleBounds.getY() - 21, trebleBounds.getWidth() + 20, 18);
 }
