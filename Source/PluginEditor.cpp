@@ -170,7 +170,7 @@ static void meter (juce::Graphics& g, juce::Rectangle<int> r, const float* lin, 
     // 2. STEREO LEVEL BARS (Left / Right vertical stripes with dB gradient)
     const float zeroY = f.getBottom() - f.getHeight() * (0.0f - minDb) / dbRange;
     constexpr float channelWidth = 4.5f;  // sets each channel’s meter-strip thickness
-    constexpr float channelInset = 2.75f; // x-positions the strips within the 16 px meter area;
+    constexpr float channelInset = 1.75f; // x-positions the strips within the 16 px meter area;
     juce::ColourGradient grad (pluginStyle::kMeter100, f.getX(), f.getY(),
                                pluginStyle::kMeter0, f.getX(), f.getBottom(), false);
     grad.addColour (0.2, pluginStyle::kMeter80);
