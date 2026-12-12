@@ -56,7 +56,7 @@ namespace pluginStyle
     {
         roundBox (g, r.toFloat(), 12.f, kCard, kLine);
         g.setColour (kText);
-        g.setFont (juce::Font (juce::FontOptions ("Avenir", "Light", 18.f)));
+        g.setFont (juce::Font (juce::FontOptions ("Avenir", "Light", 20.f)));
         g.drawText (title.toUpperCase(), r.getX() + 16, r.getY() + 8, r.getWidth() - 32, 20,
                     juce::Justification::centred, false);
     }
@@ -100,9 +100,16 @@ namespace pluginStyle
         // 3a. Typography
         // -------------------------------------------------------------------------
         static juce::Font valueFont() { return juce::Font (juce::FontOptions (11.0f, juce::Font::plain)); }
-        static juce::Font knobFont() { return juce::Font (juce::FontOptions ("Avenir", "Light", 16.f)); }
+
+        // Knob typography
+        static juce::Font knobLabelFont() { return juce::Font (juce::FontOptions ("Avenir", "Light", 20.f)); }
+        static juce::Font knobValueFont() { return juce::Font (juce::FontOptions ("Avenir", "Light", 16.f)); }
+
+        // Graph typography
+        static juce::Font graphScaleFont() { return juce::Font (juce::FontOptions ("Avenir", "Light", 12.f)); }
+
         juce::Font getComboBoxFont (juce::ComboBox&) override { return valueFont(); }
-        juce::Font getPopupMenuFont() override { return juce::Font (juce::FontOptions ("Avenir", "Light", 16.f)); }
+        juce::Font getPopupMenuFont() override { return juce::Font (juce::FontOptions ("Avenir", "Light", 18.f)); }
 
         void drawPopupMenuItem (juce::Graphics& g, const juce::Rectangle<int>& area,
                                 bool isSeparator, bool isActive, bool isHighlighted, bool isTicked, bool hasSubMenu,
@@ -183,7 +190,7 @@ namespace pluginStyle
         {
             auto* l = LookAndFeel_V4::createSliderTextBox (s);
             l->setJustificationType (juce::Justification::centred);
-            l->setFont (valueFont());
+            l->setFont (knobValueFont());
             l->setColour (juce::Label::textColourId, kText);
             l->setColour (juce::Label::backgroundColourId, juce::Colours::transparentBlack);
             l->setColour (juce::Label::outlineColourId, juce::Colours::transparentBlack);
@@ -244,7 +251,7 @@ namespace pluginStyle
                                 ? b.findColour (juce::ToggleButton::tickColourId) : kAccent;
             roundBox (g, r, r.getHeight() * 0.5f, hover ? kCardHi : kCard, on ? onColour : kLine, on ? 1.5f : 1.f);
             g.setColour (on ? onColour : kDim);
-            g.setFont (knobFont());
+            g.setFont (knobLabelFont());
             g.drawText (b.getButtonText(), b.getLocalBounds(), juce::Justification::centred, false);
         }
 

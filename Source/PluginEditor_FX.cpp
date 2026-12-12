@@ -10,7 +10,7 @@ namespace
     {
         valueLabel.setComponentID ("value");
         valueLabel.setJustificationType (juce::Justification::centred);
-        valueLabel.setFont (pluginStyle::LookAndFeel::knobFont());
+        valueLabel.setFont (pluginStyle::LookAndFeel::knobValueFont());
         valueLabel.setColour (juce::Label::textColourId, pluginStyle::kText);
         valueLabel.setColour (juce::Label::backgroundColourId, juce::Colours::transparentBlack);
         valueLabel.setColour (juce::Label::outlineColourId, juce::Colours::transparentBlack);
@@ -48,7 +48,7 @@ namespace
         constexpr float minDb = -24.0f;
         constexpr float maxDb = 24.0f;
         constexpr float tickStep = 6.0f;
-        const auto bassColour = pluginStyle::C (120, 220, 120);
+        const auto bassColour = pluginStyle::C (170, 120, 255);
         const auto trebleColour = pluginStyle::C (111, 157, 255);
 
         struct FrequencyTick { float frequency; const char* label; };
@@ -101,7 +101,7 @@ namespace
             return plot.getBottom() - (db - minDb) / (maxDb - minDb) * plot.getHeight();
         };
 
-        g.setFont (juce::Font (juce::FontOptions (8.5f)));
+        g.setFont (pluginStyle::LookAndFeel::graphScaleFont());
         for (auto db = minDb; db <= maxDb; db += tickStep)
         {
             const auto y = dbToY (db);
@@ -190,7 +190,7 @@ void PluginEditorFX::SwitchToggle::paintButton (juce::Graphics& g, bool, bool)
     const auto thumbD = track.getHeight() - 4.0f;
     const auto textArea = r.withSizeKeepingCentre (r.getWidth(), 16.0f);
 
-    g.setFont (pluginStyle::LookAndFeel::knobFont());
+    g.setFont (pluginStyle::LookAndFeel::knobLabelFont());
     g.setColour (on ? pluginStyle::kDim : pluginStyle::kText);
     g.drawFittedText ("Off", textArea.withRight (track.getX() - 6.0f).toNearestInt(),
                       juce::Justification::centredRight, 1);
@@ -224,7 +224,7 @@ PluginEditorFX::PluginEditorFX (PluginProcessor& p) : processor (p)
     {
         label->setComponentID ("knob-label");
         label->setJustificationType (juce::Justification::centred);
-        label->setFont (pluginStyle::LookAndFeel::knobFont());
+        label->setFont (pluginStyle::LookAndFeel::knobLabelFont());
         label->setColour (juce::Label::textColourId, pluginStyle::kDim);
     }
 

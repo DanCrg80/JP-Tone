@@ -26,7 +26,7 @@ juce::Slider* PluginContent::addKnob (const char* id, const char* label, juce::R
     auto* vl = valueLabels.add (new juce::Label ({}, {}));
     vl->setComponentID ("value");
     vl->setJustificationType (juce::Justification::centred);
-    vl->setFont (pluginStyle::LookAndFeel::knobFont());
+    vl->setFont (pluginStyle::LookAndFeel::knobValueFont());
     vl->setColour (juce::Label::textColourId, pluginStyle::kText);
     vl->setColour (juce::Label::backgroundColourId, juce::Colours::transparentBlack);
     vl->setColour (juce::Label::outlineColourId, juce::Colours::transparentBlack);
@@ -65,7 +65,7 @@ juce::Slider* PluginContent::addKnob (const char* id, const char* label, juce::R
     // 3. PARAMETER TITLE LABEL
     auto* l = labels.add (new juce::Label ({}, label));
     l->setComponentID ("knob-label");
-    l->setFont (pluginStyle::LookAndFeel::knobFont());
+    l->setFont (pluginStyle::LookAndFeel::knobLabelFont());
     l->setJustificationType (juce::Justification::centred);
     l->setBounds (b.getX() - 10, b.getY() - 21, b.getWidth() + 20, 18);
     addAndMakeVisible (l);
