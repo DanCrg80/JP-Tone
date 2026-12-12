@@ -127,24 +127,37 @@ static void meter (juce::Graphics& g, juce::Rectangle<int> r, const float* lin, 
     constexpr float dbRange = maxDb - minDb;
     const auto f = r.toFloat();
 
-    // 1. CLIP INDICATOR BOX (Dark when clean, glowing red once > 0 dB)
-    g.setColour (clip ? juce::Colour (230, 60, 60) : juce::Colour (33, 37, 48));
-    g.fillRoundedRectangle (clipBox.toFloat(), 3.f);
-    g.setColour (clip ? juce::Colour (255, 120, 120) : juce::Colour (42, 48, 62));
-    g.drawRoundedRectangle (clipBox.toFloat(), 3.f, 1.f);
+    // 1. CLIP INDICATOR LED
+    const auto led = clipBox.toFloat();
+    if (clip)
+    {
+        const auto centre = led.getCentre();
+        juce::ColourGradient glow (pluginStyle::kMeterHot, centre,
+                                   pluginStyle::kMeterClipBg,
+                                   { centre.x, centre.y + led.getHeight() * 0.7f }, true);
+        g.setGradientFill (glow);
+    }
+    else
+    {
+        g.setColour (pluginStyle::kCardHi);
+    }
+    g.fillRoundedRectangle (led, 3.f);
+    g.setColour (pluginStyle::kCard);
+    g.drawRoundedRectangle (led, 3.f, 1.f);
 
     // 2. STEREO LEVEL BARS (Left / Right vertical stripes with dB gradient)
+    const float zeroY = f.getBottom() - f.getHeight() * (0.0f - minDb) / dbRange;
     juce::ColourGradient grad (juce::Colour (230, 60, 60), f.getX(), f.getY(),
-                               juce::Colour (54, 209, 196), f.getX(), f.getBottom(), false);
-    grad.addColour ((maxDb - 0.0f) / dbRange, juce::Colour (230, 60, 60));   //  0 dB (red)
-    grad.addColour ((maxDb + 6.0f) / dbRange, juce::Colour (245, 200, 60));  // -6 dB (yellow)
-    grad.addColour ((maxDb + 16.0f) / dbRange, juce::Colour (120, 220, 120)); // -16 dB (green -> teal)
+                               pluginStyle::kMeterLow, f.getX(), f.getBottom(), false);
+    grad.addColour ((maxDb - 0.0f) / dbRange, juce::Colour (230, 60, 60));     //  0 dB
+    grad.addColour ((maxDb + 6.0f) / dbRange, juce::Colour (245, 200, 60));  // -6 dB
+    grad.addColour ((maxDb + 16.0f) / dbRange, juce::Colour (120, 220, 120)); // -16 dB
 
     for (int c = 0; c < 2; ++c)
     {
         // Dark background track for channel 'c'
         const juce::Rectangle<float> s (f.getX() + 1.f + 8.f * (float) c, f.getY(), 6.f, f.getHeight());
-        g.setColour (juce::Colour (12, 14, 19));
+        g.setColour (pluginStyle::kPlot);
         g.fillRoundedRectangle (s, 2.f);
 
         // Convert linear peak amplitude to normalized bar height (-60 .. +18 dB)
@@ -160,7 +173,6 @@ static void meter (juce::Graphics& g, juce::Rectangle<int> r, const float* lin, 
     }
 
     // 3. 0 dB MARKERS (One line inside each channel bar)
-    const float zeroY = f.getBottom() - f.getHeight() * (0.f - minDb) / dbRange;
     g.setColour (pluginStyle::kDim.withAlpha (0.5f));
     for (int c = 0; c < 2; ++c)
     {

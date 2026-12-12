@@ -2,7 +2,7 @@
 #include "PluginProcessor.h"
 #include "Style.h"
 #include "PresetBar.h"
-#include "FactoryPresets.h"
+#include "FactoryPresets_FX.h"
 #include "PluginEditor_FX.h"
 
 // =============================================================================

@@ -26,11 +26,8 @@ juce_add_plugin(MyEffect
 
 target_sources(MyEffect
     PRIVATE
-        Source/BinaryData.cpp
-        Source/BinaryData.h
-        Source/FactoryPresets.cpp
-        Source/FactoryPresets.h
-        Source/icon.png
+        Source/FactoryPresets_FX.cpp
+        Source/FactoryPresets_FX.h
         Source/PluginEditor_FX.cpp
         Source/PluginEditor_FX.h
         Source/PluginEditor.cpp
