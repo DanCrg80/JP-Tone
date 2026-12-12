@@ -306,8 +306,12 @@ void PluginEditorFX::resized()
         toneArea.getX() + trebleX, knobY, knobWidth, knobHeight);
 
     const auto autoGainCentreX = (bassBounds.getCentreX() + trebleBounds.getCentreX()) / 2;
-    autoGainLabel.setBounds (autoGainCentreX - 50, bassBounds.getY() + 9, 100, 18);
-    autoGainSwitch.setBounds (autoGainCentreX - 50, bassBounds.getY() + 28, 100, 26);
+    constexpr int knobSliderHeight = knobHeight - 18;
+    constexpr int autoGainSwitchHeight = 26;
+    const auto knobCentreY = bassBounds.getY() + knobSliderHeight / 2;
+    const auto autoGainSwitchY = knobCentreY - autoGainSwitchHeight / 2;
+    autoGainLabel.setBounds (autoGainCentreX - 50, autoGainSwitchY - 19, 100, 18);
+    autoGainSwitch.setBounds (autoGainCentreX - 50, autoGainSwitchY, 100, autoGainSwitchHeight);
 
     bassSlider.setBounds (bassBounds.withTrimmedBottom (18));
     bassValue.setBounds (bassBounds.getX(), bassBounds.getBottom() - 18, bassBounds.getWidth(), 18);
